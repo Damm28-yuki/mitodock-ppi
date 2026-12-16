@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#015E52" />
+  <title>MitoDock-PPI — 3D Mitochondrial PPI, AlphaFold Docking & Pathophysiology Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2.3" />
+  <script src="vendor/three.min.js"></script>
+  <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+</head>
+<body>
+  <!-- LEFT FOREST-TEAL ICON RAIL (Upstream SaaS Architecture) -->
+  <aside class="left-rail" aria-label="Primary section navigation">
+    <div class="rail-logo" title="MitoDock-PPI">M</div>
+    <nav class="rail-nav" id="railNav">
+      <a href="#sec-hero" class="rail-item active" title="Overview & 3D Mitochondria" aria-label="Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </a>
+      <a href="#sec-conclusions" class="rail-item" title="Kesimpulan & Validasi" aria-label="Verdict">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </a>
+      <a href="#sec-classification" class="rail-item" title="Multi-DB & Prediktor" aria-label="Multi-DB">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+      </a>
+      <a href="#sec-docking" class="rail-item" title="Real 3D Docking & Stick Zoom" aria-label="3D Docking">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/></svg>
+      </a>
+      <a href="#sec-network" class="rail-item" title="STRING PPI Network" aria-label="PPI Network">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5L15.5 7.5M7.2 8.7L10.8 15.3M16.8 8.7L13.2 15.3"/></svg>
+      </a>
+      <a href="#sec-corematrix" class="rail-item" title="Matriks Hub Inti" aria-label="Core Matrix">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      </a>
+      <a href="#sec-docs" class="rail-item" title="Dokumentasi & Metodologi" aria-label="Documentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-shell">
+    <!-- CRISP WHITE GLOBAL TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <div class="brand-row">
+            <h1>MitoDock-PPI</h1>
+            <span class="version-tag">v2.0</span>
+          </div>
+          <p class="subtitle" data-i18n="subtitle">UniProtKB · AlphaFold DB · RCSB PDB · Reactome · InterPro · HPA · PubMed/OpenAlex · STRING</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <a href="/paper.html" class="btn btn-secondary" target="_blank" rel="noopener" style="padding:6px 10px;font-size:0.76rem">Paper (ID)</a>
+        <a href="/paper_en.html" class="btn btn-secondary" target="_blank" rel="noopener" style="padding:6px 10px;font-size:0.76rem">Paper (EN)</a>
+        <a href="/api/paper/pdf?lang=en" class="btn btn-primary" style="padding:6px 10px;font-size:0.76rem">PDF (EN)</a>
+        <a href="/api/paper/docx?lang=en" class="btn btn-mint-soft" style="padding:6px 10px;font-size:0.76rem">DOCX (EN)</a>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="langIdBtn" type="button" class="lang-btn active">ID</button>
+          <button id="langEnBtn" type="button" class="lang-btn">EN</button>
+        </div>
+        <div class="status-pill" id="apiStatus">Menghubungkan...</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- SCIENTIFIC WORKBENCH INTRO WITH CENTERED 3D WEBGL MITOCHONDRIA -->
+      <section id="sec-hero" class="hero-mito card">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-kicker" data-i18n="hero_kicker">Kanazawa University · Exercise Physiology &amp; Biochemistry Lab</div>
+            <h2 data-i18n="hero_title">Skrining Cepat PPI Mitokondria &amp; Docking Struktur AlphaFold 3D dalam Hitungan Detik</h2>
+            <p class="hero-lead" data-i18n="hero_desc">
+              Menggantikan pencarian manual lintas 11+ database dan antrean <em>de novo folding</em> 5–10 menit: <strong>MitoDock-PPI</strong> menggabungkan struktur 3D prahitung <strong>AlphaFold DB</strong>, <strong>SVD rigid-body docking terkomputasi vektor</strong>, dan <strong>concurrent multi-API mining</strong> untuk mengklasifikasikan protein mitokondria kanonik/non-kanonik serta menguji 12 kondisi patofisiologis secara instan — lengkap dengan unggah &amp; ekspor AlphaFold 3.
+            </p>
+            <div class="hero-specs">
+              <div class="spec-item"><span class="spec-val">&lt; 2 dtk</span><span class="spec-lbl">Concurrent API + SVD</span></div>
+              <div class="spec-item"><span class="spec-val">AlphaFold DB</span><span class="spec-lbl">3D Prahitung + Upload AF3</span></div>
+              <div class="spec-item"><span class="spec-val">11+ DB Live</span><span class="spec-lbl">UniProt · PubMed · STRING</span></div>
+              <div class="spec-item"><span class="spec-val">12 Kondisi</span><span class="spec-lbl">Perturbasi PTM &amp; EPS</span></div>
+            </div>
+          </div>
+          <div class="hero-3d-stage">
+            <div id="mitoWebGLContainer" aria-label="Interactive 3D Mitochondria Cutaway Model"></div>
+            <canvas id="mitoHeroCanvas" width="520" height="260" class="hidden"></canvas>
+            <div class="mito-legend-overlay">
+              <span><i class="sw-omm"></i>OMM</span>
+              <span><i class="sw-imm"></i>IMM Cristae</span>
+              <span><i class="sw-mat"></i>Matrix / mtDNA</span>
+              <span><i class="sw-hub"></i>TOMM · VDAC · CYCS</span>
+            </div>
+            <div class="hero-canvas-hint" data-i18n="hero_hint">Seret untuk memutar model 3D · Scroll untuk zoom</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INPUT & CONFIGURATION WORKSPACE CARD -->
+      <section class="card control-panel">
+        <div class="panel-grid">
+          <div class="field-group">
+            <label for="organismSelect" data-i18n="lbl_species">1. Spesies Target (UniProt Organism)</label>
+            <select id="organismSelect">
+              <option value="9606" selected>Homo sapiens (Human · TaxID 9606)</option>
+              <option value="10116">Rattus norvegicus (Rat · TaxID 10116)</option>
+              <option value="10090">Mus musculus (Mouse · TaxID 10090)</option>
+            </select>
+          </div>
+
+          <div class="field-group span-2">
+            <label for="geneSearchInput" data-i18n="lbl_search">2. Cari Protein Apa Saja via Internet (UniProtKB Live Search)</label>
+            <div class="autocomplete-row">
+              <input id="geneSearchInput" list="uniprotDatalist" placeholder="Ketik protein apa saja (mis. Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)..." autocomplete="off" />
+              <datalist id="uniprotDatalist"></datalist>
+              <button id="liveSearchBtn" class="btn btn-mint-soft" type="button" data-i18n="btn_search_up">🌐 Cari UniProt</button>
+              <button id="addGeneBtn" class="btn btn-secondary" type="button" data-i18n="btn_add">+ Tambah</button>
+            </div>
+            <div id="searchResultsPreview" class="search-preview"></div>
+          </div>
+
+          <div class="field-group span-2">
+            <label for="conditionSelect" data-i18n="lbl_condition">3. Kondisi Fisiologis / Patologis Docking (12 Model Berbasis Literatur)</label>
+            <select id="conditionSelect">
+              <optgroup label="Metabolic &amp; Endocrine Diseases">
+                <option value="diabetes_hyperglycemia" selected>Diabetes Mellitus — Hiperglikemia (AGEs Glycation + O-GlcNAcylation)</option>
+                <option value="diabetes_ros">Diabetes — Stres Oksidatif Berat (High ROS / Cys-SOH &amp; 3-Nitrotyrosine)</option>
+                <option value="hyperlipidemia">Hyperlipidemia / Lipotoksisitas (4-HNE Adducts + S-Palmitoylation)</option>
+                <option value="hyperinsulinemia">Hyperinsulinemia (Hiper-Fosforilasi Ser/Thr &amp; PI3K/GSK3β)</option>
+              </optgroup>
+              <optgroup label="Neurodegenerative &amp; Bioenergetic">
+                <option value="alzheimer_ad">Alzheimer's Disease (Blokade Aβ42/Tau VDAC1/TOMM40 + Cys-SNO)</option>
+                <option value="mito_dysfunction">Mitochondrial Dysfunction (Kolaps ΔΨm + Gagal ETC + Deplesi ATP)</option>
+              </optgroup>
+              <optgroup label="Exercise Physiology — C2C12 Electrical Pulse Stimulation (EPS)">
+                <option value="eps_mit_c2c12">EPS C2C12 — Moderate-Intensity Training (MIT, ~1 Hz Sustained)</option>
+                <option value="eps_hit_c2c12">EPS C2C12 — High-Intensity Training (HIT, 20–50 Hz Burst)</option>
+              </optgroup>
+              <optgroup label="Viral Infections &amp; Thermal Stress">
+                <option value="covid19_sars2">COVID-19 (SARS-CoV-2 ORF9b–TOMM70 Hijack + Cytokine ROS)</option>
+                <option value="influenza_iav">Influenza A Virus (PB1-F2–TOMM40/VDAC1 Disruption &amp; ΔΨm Loss)</option>
+                <option value="fever_hyperthermia">Demam / Hipertermia (39.5–41 °C / 313 K Thermal Fluctuation)</option>
+              </optgroup>
+              <optgroup label="Baseline">
+                <option value="normal">Normal Fisiologis Saja (pH 7.4, 37 °C)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="stringScoreSelect" data-i18n="lbl_string">4. Ambang Skor STRING PPI</label>
+            <select id="stringScoreSelect">
+              <option value="400" selected>Medium Confidence (≥ 0.400)</option>
+              <option value="700">High Confidence (≥ 0.700)</option>
+              <option value="900">Highest Confidence (≥ 0.900)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="gene-list-area">
+          <div class="gene-list-header">
+            <label for="geneListTextarea" data-i18n="lbl_genelist">Daftar Protein Input (pisahkan koma/baris):</label>
+            <div class="preset-btns">
+              <button type="button" class="btn btn-chip" data-preset="MB,HK2,STAT3">Preset: Myoglobin (MB) &amp; Diabetes</button>
+              <button type="button" class="btn btn-chip" data-preset="HK2,STAT3,TP53,AKT1,GSK3B">Preset: Non-Canonical Panel</button>
+              <button type="button" class="btn btn-chip" data-preset="NLRP3,PINK1,FIS1,OPA1">Preset: Alzheimer / Mitofagi</button>
+              <button type="button" class="btn btn-chip" data-preset="TOMM40,TOMM20,TIMM23,VDAC1,SDHA,CYCS">Preset: Core Mito Panel</button>
+            </div>
+          </div>
+          <textarea id="geneListTextarea" rows="2" aria-label="Daftar Protein Input">MB, HK2, STAT3</textarea>
+        </div>
+
+        <div class="action-bar">
+          <button id="runPipelineBtn" class="btn btn-primary" type="button" data-i18n="btn_run">🚀 Analisis Lengkap Sekali Klik</button>
+          <button id="exportCsvBtn" class="btn btn-mint-soft" type="button" disabled data-i18n="btn_csv">⬇ Ekspor CSV</button>
+          <button id="exportJsonBtn" class="btn btn-secondary" type="button" disabled data-i18n="btn_json">⬇ Ekspor JSON</button>
+          <button id="clearGenesBtn" class="btn btn-secondary" type="button" data-i18n="btn_clear">🗑 Bersihkan</button>
+          <span id="runStatusText" class="muted small" data-i18n="status_ready">Siap menjalankan analisis multi-database &amp; 3D AlphaFold.</span>
+        </div>
+      </section>
+
+      <!-- KPI SUMMARY STRIP -->
+      <section id="kpiStrip" class="kpi-strip hidden">
+        <div class="kpi-card"><span class="kpi-label" data-i18n="kpi_total">Total Protein</span><strong id="kpiTotal">-</strong></div>
+        <div class="kpi-card kpi-canonical"><span class="kpi-label">MitoProtein (Canonical)</span><strong id="kpiCanonical">-</strong></div>
+        <div class="kpi-card kpi-noncanon"><span class="kpi-label">Non-Canonical Mito</span><strong id="kpiNonCanon">-</strong></div>
+        <div class="kpi-card kpi-nonmito"><span class="kpi-label">Non-Mito Protein</span><strong id="kpiNonMito">-</strong></div>
+        <div class="kpi-card"><span class="kpi-label">STRING PPI Edges</span><strong id="kpiEdges">-</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Top Hub / Bridge</span><strong id="kpiTopHub">-</strong></div>
+      </section>
+
+      <!-- SUB-NAV BAR -->
+      <nav class="sub-tabs sticky-jump" id="jumpNav">
+        <a class="tab-btn active" href="#sec-conclusions" data-i18n="nav_0">0. Kesimpulan &amp; Validasi</a>
+        <a class="tab-btn" href="#sec-classification" data-i18n="nav_1">1. Multi-DB &amp; Prediktor</a>
+        <a class="tab-btn" href="#sec-docking" data-i18n="nav_2">2. 3D Docking &amp; Stick Zoom</a>
+        <a class="tab-btn" href="#sec-network" data-i18n="nav_3">3. STRING PPI Network</a>
+        <a class="tab-btn" href="#sec-corematrix" data-i18n="nav_4">4. Matriks Hub Inti</a>
+        <a class="tab-btn" href="#sec-thresholds" data-i18n="nav_5">5. Parameter &amp; Threshold</a>
+        <a class="tab-btn" href="#sec-docs" data-i18n="nav_6">6. Dokumentasi &amp; Metode</a>
+      </nav>
+
+      <!-- SECTION 0: VERDICT & MULTI-SOURCE VALIDATION -->
+      <section id="sec-conclusions" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec0_title">0. Vonis Klasifikasi (MitoProtein / Non-Canonical / Non-Mito), Validasi Reactome·InterPro·HPA·PDB &amp; Literatur</h2>
+          <div class="lit-search-inline">
+            <input id="litSearchInput" placeholder="Cari paper di internet (mis. Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)..." />
+            <button id="litSearchBtn" class="btn btn-mint-soft" type="button" data-i18n="btn_lit">🔎 Cari Jurnal</button>
+          </div>
+        </div>
+        <div id="customLitSearchResults" class="stack-gap hidden"></div>
+        <div id="conclusionsContainer" class="stack-gap">
+          <div class="empty-state">Klik <strong>Analisis Lengkap Sekali Klik</strong> untuk menampilkan hasil.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: MULTI-DB & PREDICTORS -->
+      <section id="sec-classification" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec1_title">1. Detail Mining Multi-Database &amp; Prediktor Subseluler (MitoCarta 3.0 · COMPARTMENTS · QuickGO · DeepLoc 2.1 · TargetP 2.0 · DeepMito)</h2>
+        </div>
+        <div id="classificationContainer" class="stack-gap">
+          <div class="empty-state">Menunggu analisis...</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: REAL 3D DOCKING WITH INTERFACE STICK ZOOM-IN -->
+      <section id="sec-docking" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec2_title">2. Real AlphaFold 3D Docking, Stick Zoom-In Ikatan Residu (Å) &amp; Perbandingan Kondisi Patologis</h2>
+        </div>
+        <div class="card docking-controls">
+          <div id="autoDockedChips" class="preset-btns" style="margin-bottom:10px"></div>
+          <div class="docking-form-grid">
+            <div class="field-group">
+              <label for="dockProteinA" data-i18n="lbl_prota">Protein Target (Chain A)</label>
+              <input id="dockProteinA" list="uniprotDatalist" value="MB" />
+            </div>
+            <div class="field-group">
+              <label for="dockProteinB" data-i18n="lbl_protb">Partner Mitokondria / Target (Chain B)</label>
+              <input id="dockProteinB" list="uniprotDatalist" value="CYCS" />
+            </div>
+            <div class="field-group">
+              <label for="dockQuickPair" data-i18n="lbl_quickpair">Pasangan PPI Teratas</label>
+              <select id="dockQuickPair"><option value="">-- Pilih dari hasil PPI --</option></select>
+            </div>
+            <div class="field-group">
+              <label for="pdbUploadInput" data-i18n="lbl_upload">Upload AlphaFold-Multimer / AF3 (.pdb / .cif)</label>
+              <input id="pdbUploadInput" type="file" accept=".pdb,.cif,.ent" />
+            </div>
+          </div>
+          <div class="action-bar">
+            <button id="runDockingBtn" class="btn btn-primary" type="button" data-i18n="btn_dock">⚛️ Jalankan Real 3D Docking &amp; Bandingkan Kondisi</button>
+            <button id="downloadNormalPdbBtn" class="btn btn-mint-soft" type="button" disabled>⬇ PDB Normal</button>
+            <button id="downloadCondPdbBtn" class="btn btn-secondary" type="button" disabled>⬇ PDB Kondisi</button>
+            <button id="downloadAf3JsonBtn" class="btn btn-secondary" type="button" disabled>⬇ JSON AlphaFold 3</button>
+          </div>
+        </div>
+        <div id="dockingResultsContainer" class="stack-gap">
+          <div class="empty-state">Hasil docking 3D AlphaFold asli akan langsung muncul di sini.</div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: STRING PPI NETWORK -->
+      <section id="sec-network" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec3_title">3. Peta Interaksi STRING PPI &amp; Topologi Graf (Warna Edge = Skor STRING, Cincin = Degree)</h2>
+        </div>
+        <div class="network-layout">
+          <div class="card network-canvas-card">
+            <div class="card-head-row">
+              <h3 style="margin:0" data-i18n="net_title">Jejaring Interaksi PPI Interaktif</h3>
+              <div class="legend">
+                <span class="dot dot-core"></span> Core Mito
+                <span class="dot dot-canon"></span> MitoProtein
+                <span class="dot dot-noncanon"></span> Non-Canonical
+                <span class="dot dot-nonmito"></span> Non-Mito
+                <span class="edge-key" style="color:#015E52">━━ ≥0.90</span>
+                <span class="edge-key" style="color:#1D6FA5">━━ 0.70–0.89</span>
+                <span class="edge-key" style="color:#D97706">━━ 0.40–0.69</span>
+              </div>
+            </div>
+            <canvas id="networkCanvas" width="800" height="490"></canvas>
+            <p class="muted small" data-i18n="net_hint">Seret node untuk menata ulang. Arahkan kursor atau klik node untuk detail Degree, Betweenness &amp; skor STRING.</p>
+          </div>
+          <div class="card network-side-card">
+            <h3 data-i18n="net_summary">Ringkasan Topologi Graf</h3>
+            <div id="networkSummaryBox" class="summary-kv">Menunggu analisis...</div>
+            <h4 data-i18n="net_selected" style="margin-top:16px">Detail Node Terpilih</h4>
+            <div id="selectedNodeBox" class="summary-kv muted">Klik salah satu node pada graf di samping.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="net_table">Tabel Metrik Topologi Graf</h3>
+          <div class="table-wrap">
+            <table id="topologyTable">
+              <thead>
+                <tr>
+                  <th>Gen</th><th>Status</th><th>Degree</th><th>Weighted Strength</th>
+                  <th>Betweenness</th><th>Closeness</th><th>Clustering</th>
+                  <th>Inti Terdekat</th><th>Peran Topologi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CORE MITO MATRIX -->
+      <section id="sec-corematrix" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec4_title">4. Matriks Hubungan dengan Kompleks Transpor &amp; Inti Mitokondria</h2>
+        </div>
+        <div class="card">
+          <p class="muted" style="margin-top:0">Pemetaan skor STRING &amp; mekanisme potensial terhadap <code>TOMM40, TOMM20, TOMM22, TOMM70, TIMM23, TIMM22, TIMM17A, VDAC1, SDHA, CYCS</code>.</p>
+          <div id="coreMatrixContainer" class="table-wrap"><div class="empty-state">Menunggu hasil analisis...</div></div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: THRESHOLDS -->
+      <section id="sec-thresholds" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec5_title">5. Panduan Parameter, Batas Threshold (AlphaFold &lt;80%, Ångström, BSA, Kd) &amp; Literatur</h2>
+        </div>
+        <div id="thresholdsContainer" class="stack-gap">Memuat referensi...</div>
+      </section>
+
+      <!-- SECTION 6: IN-APP READABLE DOCUMENTATION, SCIENTIFIC PAPER & METHODOLOGY -->
+      <section id="sec-docs" class="report-section">
+        <div class="section-banner">
+          <h2 data-i18n="sec6_title">6. Scientific Paper (ID &amp; EN), Dokumentasi &amp; Metodologi Ilmiah MitoDock-PPI</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="/paper.html" target="_blank" rel="noopener" class="btn btn-primary" style="padding:7px 12px;font-size:0.78rem">📄 Baca Paper (ID)</a>
+            <a href="/paper_en.html" target="_blank" rel="noopener" class="btn btn-primary" style="padding:7px 12px;font-size:0.78rem">📄 Read Paper (EN)</a>
+            <a href="/api/paper/pdf?lang=id" class="btn btn-mint-soft" style="padding:7px 12px;font-size:0.78rem">⬇ Download PDF (ID)</a>
+            <a href="/api/paper/pdf?lang=en" class="btn btn-mint-soft" style="padding:7px 12px;font-size:0.78rem">⬇ Download PDF (EN)</a>
+            <a href="/api/paper/docx?lang=id" class="btn btn-mint-soft" style="padding:7px 12px;font-size:0.78rem">⬇ Download DOCX (ID)</a>
+            <a href="/api/paper/docx?lang=en" class="btn btn-mint-soft" style="padding:7px 12px;font-size:0.78rem">⬇ Download DOCX (EN)</a>
+            <button id="downloadDocMdBtn" class="btn btn-secondary" type="button" style="padding:7px 12px;font-size:0.78rem">⬇ METHODOLOGY.md</button>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <article class="card doc-card">
+            <h3>1. Pengenalan &amp; Tujuan Aplikasi</h3>
+            <p><strong>MitoDock-PPI</strong> adalah platform analisis bioinformatika terpadu untuk memetakan interaksi protein-protein (PPI), mengklasifikasikan status lokalisasi mitokondria, dan menganalisis ikatan kimia antarmuka 3D pada kondisi fisiologis maupun patologis.</p>
+            <ul>
+              <li><strong>Klasifikasi Akurat</strong>: Memisahkan <em>Canonical MitoProtein</em>, <em>Non-Canonical Mito Protein</em> (lokalisasi ganda/moonlighting/translokasi stres), dan <em>Non-Mito Protein</em> lintas spesies Human, Rat, dan Mouse.</li>
+              <li><strong>Hubungan dengan Kompleks Inti</strong>: Mengevaluasi interaksi terhadap pori &amp; reseptor OMM (<code>TOMM40, TOMM20, TOMM22, TOMM70, VDAC1</code>), IMM (<code>TIMM23, TIMM22, TIMM17A, SDHA</code>), dan IMS (<code>CYCS</code>).</li>
+              <li><strong>Validasi Ikatan Nyata vs. Sementara</strong>: Membuktikan secara kuantitatif (Ångström, BSA, ΔG, Kd, ipTM, pDockQ) apakah dua protein sekadar berinteraksi singkat (<em>transient</em>) atau melekat stabil (<em>stable adhesion</em>).</li>
+            </ul>
+          </article>
+
+          <article class="card doc-card">
+            <h3>2. Metode Real 3D Docking &amp; Analisis Ikatan Kimia</h3>
+            <p>Alih-alih menggunakan bentuk heliks sintetis, MitoDock-PPI mengunduh <strong>file struktur 3D `.pdb` AlphaFold DB asli</strong> untuk kedua protein target (atau menerima unggahan `.pdb`/`.cif` hasil AlphaFold-Multimer / AlphaFold 3).</p>
+            <ul>
+              <li><strong>SVD Broad-Surface Rigid Docking</strong>: Kedua struktur 3D disejajarkan pada bidang permukaan terluasnya melalui <em>Singular Value Decomposition</em> (SVD), lalu digeser dengan pencarian biner berjarak atomik eksak untuk mendapatkan antarmuka kontak optimal.</li>
+              <li><strong>Geometri Ikatan (Ångström)</strong>: Salt Bridge (<code>Lys/Arg/His+ ↔ Asp/Glu− ≤ 4.0 Å</code>), Hydrogen Bond (<code>N/O ≤ 3.55 Å</code>), Disulfide (<code>Cys SG–SG ≤ 2.55 Å</code>), Hidrofobik/vdW (<code>C–C ≤ 4.55 Å</code>), π–π Stacking (<code>≤ 5.5 Å</code>), dan Cation–π (<code>≤ 6.0 Å</code>).</li>
+              <li><strong>Visualisasi Stick Zoom-In</strong>: Bagian protein non-ikatan ditampilkan sebagai <em>Cartoon</em> atau <em>Surface</em>, sedangkan residu yang membentuk ikatan ditampilkan dalam mode <strong>Stick</strong> yang dapat di-<em>zoom in</em> langsung dari tombol maupun dengan mengklik baris tabel ikatan.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-card">
+            <h3>3. Metode Simulasi Docking Patologis &amp; EPS C2C12</h3>
+            <p>Untuk mensimulasikan gangguan dalam tubuh secara komputasi, MitoDock-PPI menerapkan perturbasi modifikasi pasca-translasi (PTM), pergeseran sterik, protonasi pH, atau fluktuasi termal langsung pada koordinat residu antarmuka lalu menghitung ulang <strong>ΔΔG</strong> dan perubahan <strong>Kd</strong>:</p>
+            <ul>
+              <li><strong>Diabetes (Hiperglikemia &amp; ROS)</strong>: Glikasi AGEs (<code>CML/MG-H1</code> pada <code>Lys/Arg</code> menghilangkan muatan +1 &amp; menambah halangan sterik ~144 Da) + <code>O-GlcNAcylation</code> (<code>Ser/Thr</code>) + sulfenilasi <code>Cys-SOH</code> / <code>3-NitroTyr</code>.</li>
+              <li><strong>Alzheimer's Disease</strong>: Blokade sterik oligomer Aβ42/APP pada kanal <code>VDAC1/TOMM40</code> + <em>S-nitrosylation</em> (<code>Cys-SNO</code>) + dyshomeostasis Ca²⁺/Cu²⁺ (<em>Devi et al. 2006; Manczak &amp; Reddy 2012</em>).</li>
+              <li><strong>Hyperlipidemia &amp; Hyperinsulinemia</strong>: Aduk Michael peroksidasi lipid <code>4-HNE</code> pada <code>Cys/His/Lys</code> serta hiper-fosforilasi <code>Ser/Thr (-PO₃²⁻)</code> yang memicu tolakan elektrostatik.</li>
+              <li><strong>EPS C2C12 (MIT ~1 Hz &amp; HIT 20–50 Hz)</strong>: Di literatur komputasi, <em>Electrical Pulse Stimulation</em> dimodelkan via <strong>External Electric Field MD (EF-MD)</strong> + lingkungan mikro biokimia. <strong>MIT (~1 Hz)</strong> memodelkan penyelarasan dipol ringan + fosforilasi adaptif AMPK/CaMKII yang menstabilkan kompleks; <strong>HIT (20–50 Hz)</strong> memodelkan asidosis laktat akut (<code>pH 6.75</code>, protonasi <code>His+</code>), torsi dipol, dan lonjakan Ca²⁺/ROS pemicu mitofagi AMPK-ULK1 (<em>Nikolić et al. 2012; Laker et al. 2017</em>).</li>
+              <li><strong>COVID-19, Influenza A &amp; Demam</strong>: Kompetisi kantong <code>TOMM70</code> oleh <em>SARS-CoV-2 ORF9b</em>; gangguan kanal <code>TOMM40/VDAC1</code> oleh <em>Influenza PB1-F2</em>; serta fluktuasi termal <code>313 K</code> (39.5–41 °C) pada demam.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-card">
+            <h3>4. Fungsi Parameter &amp; Justifikasi Klasifikasi Protein</h3>
+            <p>MitoDock-PPI memvalidasi karakterisasi fungsi dari <strong>11+ sumber independen</strong>: UniProtKB, AlphaFold DB, RCSB PDB, Reactome, InterPro, Human Protein Atlas (HPA), OpenAlex/Europe PMC, MitoCarta 3.0, COMPARTMENTS, QuickGO, STRING v12, serta prediktor sekuens (DeepLoc 2.1, TargetP 2.0, DeepMito).</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kategori Klasifikasi</th><th>Kriteria Justifikasi Kuantitatif di MitoDock-PPI</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="pill pill-mint">Canonical MitoProtein</span></td>
+                    <td>Terdaftar dalam referensi kurasi <strong>MitoCarta 3.0</strong>, atau memiliki sinyal transit mitokondria klasik (<code>TargetP mTP ≥ 0.50</code> / anotasi UniProt Transit Peptide) dengan residensi primer mitokondria.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-amber">Non-Canonical Mito Protein</span></td>
+                    <td><strong>Absen dari MitoCarta 3.0</strong> (umumnya <code>TargetP noTP</code> / tanpa MTS N-terminal klasik), namun memiliki ≥1 bukti kuat: <code>COMPARTMENTS ≥ 2.8/5</code>, <code>QuickGO Mito ≥ 0.25</code>, <code>DeepLoc Mito ≥ 0.35</code>, atau interaksi langsung kuat (<code>STRING ≥ 0.65</code>) dengan hub inti <code>TOMM/TIMM/VDAC/SDHA/CYCS</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-gray">Non-Mito Protein</span></td>
+                    <td>Tidak terdaftar di MitoCarta 3.0, skor COMPARTMENTS/QuickGO/DeepLoc mitokondria rendah, dan tidak memiliki koneksi kuat dengan kompleks inti mitokondria.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-blue">Dual-Localization</span></td>
+                    <td>Dinyatakan <strong>Ya</strong> apabila protein terbukti berada di kompartemen non-mitokondria (Sitosol/Nukleus/Sarkoplasma/ER) sekaligus memiliki bukti asosiasi/translokasi mitokondria dari database/PPI/literatur.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=2.3"></script>
+</body>
+</html>

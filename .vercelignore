@@ -1,0 +1,7 @@
+cache/
+**/__pycache__/
+*.pyc
+*.bat
+launch_app.py
+backend/generate_docx_papers.py
+.git/
