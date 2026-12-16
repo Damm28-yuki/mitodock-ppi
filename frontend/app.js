@@ -1100,6 +1100,11 @@ function renderReal3DComplex(pdbText, bonds, style = "cartoon") {
       viewer.zoomTo();
       viewer.render();
       state.glViewer = viewer;
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => {
+          if (state.glViewer === viewer) { viewer.resize(); viewer.render(); }
+        }).observe(container);
+      }
       return;
     } catch (e) {}
   }
@@ -1147,34 +1152,50 @@ function setupNetworkGraph(topology) {
     </tr>
   `).join("");
 
-  const canvas = $("#networkCanvas"), W = canvas.width, H = canvas.height;
+  const canvas = $("#networkCanvas");
+  const cssW = Math.max(280, Math.floor((canvas.parentElement?.clientWidth || 760) - 2));
+  const cssH = cssW < 540 ? Math.max(360, Math.round(cssW * 1.05)) : 490;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = "100%";
+  canvas.style.height = `${cssH}px`;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  state.netLogicalW = cssW;
+  state.netLogicalH = cssH;
+  state.netDpr = dpr;
+
+  const W = cssW, H = cssH;
+  const scaleR = Math.min(W, H) / 480;
   const coreList = (topology.nodes || []).filter((n) => n.is_core);
   const inputList = (topology.nodes || []).filter((n) => !n.is_core);
   const nodes = [];
   coreList.forEach((n, idx) => {
     const a = (idx / Math.max(1, coreList.length)) * Math.PI * 2 - Math.PI / 2;
-    nodes.push({ ...n, x: W / 2 + Math.cos(a) * 125, y: H / 2 + Math.sin(a) * 115 });
+    nodes.push({ ...n, x: W / 2 + Math.cos(a) * (115 * scaleR), y: H / 2 + Math.sin(a) * (110 * scaleR) });
   });
   inputList.forEach((n, idx) => {
     const a = (idx / Math.max(1, inputList.length)) * Math.PI * 2 - Math.PI / 4;
-    nodes.push({ ...n, x: W / 2 + Math.cos(a) * 260, y: H / 2 + Math.sin(a) * 195 });
+    nodes.push({ ...n, x: W / 2 + Math.cos(a) * (205 * scaleR), y: H / 2 + Math.sin(a) * (185 * scaleR) });
   });
 
   const byGene = new Map(nodes.map((n) => [n.gene, n]));
   const edges = (topology.edges || []).filter((e) => byGene.has(e.source) && byGene.has(e.target));
 
+  const minGap = Math.max(52, 74 * scaleR);
+  const padX = Math.max(34, 48 * scaleR);
+  const padY = Math.max(36, 44 * scaleR);
   for (let step = 0; step < 110; step++) {
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i], b = nodes[j];
         const dx = b.x - a.x, dy = b.y - a.y;
         const dist = Math.max(1, Math.hypot(dx, dy));
-        if (dist < 78) {
-          const push = (78 - dist) * 0.25;
+        if (dist < minGap) {
+          const push = (minGap - dist) * 0.25;
           a.x -= (dx / dist) * push; a.y -= (dy / dist) * push;
           b.x += (dx / dist) * push; b.y += (dy / dist) * push;
         } else {
-          const f = 1800 / (dist * dist);
+          const f = (1600 * scaleR) / (dist * dist);
           a.x -= (dx / dist) * f; a.y -= (dy / dist) * f;
           b.x += (dx / dist) * f; b.y += (dy / dist) * f;
         }
@@ -1183,13 +1204,14 @@ function setupNetworkGraph(topology) {
     edges.forEach((e) => {
       const a = byGene.get(e.source), b = byGene.get(e.target);
       const dx = b.x - a.x, dy = b.y - a.y, dist = Math.max(1, Math.hypot(dx, dy));
-      const pull = (dist - (125 - e.combined_score * 25)) * 0.018 * e.combined_score;
+      const targetLen = (115 - e.combined_score * 22) * scaleR;
+      const pull = (dist - targetLen) * 0.018 * e.combined_score;
       a.x += (dx / dist) * pull; a.y += (dy / dist) * pull;
       b.x -= (dx / dist) * pull; b.y -= (dy / dist) * pull;
     });
     nodes.forEach((n) => {
-      n.x = Math.max(52, Math.min(W - 52, n.x + (W / 2 - n.x) * 0.01));
-      n.y = Math.max(46, Math.min(H - 46, n.y + (H / 2 - n.y) * 0.01));
+      n.x = Math.max(padX, Math.min(W - padX, n.x + (W / 2 - n.x) * 0.01));
+      n.y = Math.max(padY, Math.min(H - padY, n.y + (H / 2 - n.y) * 0.01));
     });
   }
 
@@ -1212,9 +1234,14 @@ function degreeRingColor(deg) {
 
 function drawNetwork() {
   const canvas = $("#networkCanvas"), ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const dpr = state.netDpr || 1;
+  const W = state.netLogicalW || canvas.width;
+  const H = state.netLogicalH || canvas.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
   const byGene = new Map(state.netNodes.map((n) => [n.gene, n]));
   const focusGene = state.hoveredNode?.gene || state.selectedNode?.gene;
+  const compact = W < 500;
 
   state.netEdges.forEach((e) => {
     const a = byGene.get(e.source), b = byGene.get(e.target);
@@ -1237,53 +1264,80 @@ function drawNetwork() {
   });
 
   state.netNodes.forEach((n) => {
-    const r = 12 + Math.min(13, n.degree * 1.3);
+    const r = (compact ? 10 : 12) + Math.min(compact ? 9 : 13, n.degree * (compact ? 0.95 : 1.3));
     const fill = n.is_core ? "#015E52" : (n.badge === "canonical" ? "#009E83" : (n.badge === "non_canonical" ? "#F5B82E" : "#94A3B8"));
 
-    ctx.beginPath(); ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(n.x, n.y, r + 3.5, 0, Math.PI * 2);
     ctx.strokeStyle = state.selectedNode?.gene === n.gene ? "#111827" : degreeRingColor(n.degree);
-    ctx.lineWidth = state.selectedNode?.gene === n.gene ? 3 : 2.2; ctx.stroke();
+    ctx.lineWidth = state.selectedNode?.gene === n.gene ? 2.8 : 2; ctx.stroke();
 
     ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 10px Inter, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(String(n.degree), n.x, n.y + 3.5);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `bold ${compact ? 9 : 10}px Inter, sans-serif`; ctx.textAlign = "center";
+    ctx.fillText(String(n.degree), n.x, n.y + 3.2);
 
-    ctx.font = "bold 11px Inter, sans-serif";
-    const tw = ctx.measureText(n.gene).width + 10;
+    ctx.font = `bold ${compact ? 9.5 : 11}px Inter, sans-serif`;
+    const tw = ctx.measureText(n.gene).width + 8;
     ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-    ctx.fillRect(n.x - tw / 2, n.y - r - 22, tw, 15);
+    ctx.fillRect(n.x - tw / 2, n.y - r - 20, tw, 14);
     ctx.fillStyle = "#111827";
-    ctx.fillText(n.gene, n.x, n.y - r - 11);
+    ctx.fillText(n.gene, n.x, n.y - r - 10);
   });
 }
 
-function getCanvasCoords(canvas, e) {
+function getCanvasCoords(canvas, clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
-  return { mx: (e.clientX - rect.left) * (canvas.width / rect.width), my: (e.clientY - rect.top) * (canvas.height / rect.height) };
+  const W = state.netLogicalW || rect.width;
+  const H = state.netLogicalH || rect.height;
+  return {
+    mx: (clientX - rect.left) * (W / Math.max(1, rect.width)),
+    my: (clientY - rect.top) * (H / Math.max(1, rect.height)),
+  };
 }
-$("#networkCanvas").addEventListener("mousedown", (e) => {
-  const { mx, my } = getCanvasCoords(e.target, e);
-  const hit = state.netNodes.find((n) => Math.hypot(n.x - mx, n.y - my) <= 22);
+
+function selectNetworkNode(hit) {
+  state.selectedNode = hit;
+  $("#selectedNodeBox").innerHTML = `
+    <div class="kv-item"><span>Gen</span><strong>${esc(hit.gene)}</strong></div>
+    <div class="kv-item"><span>Kategori</span><strong>${esc(hit.category)}</strong></div>
+    <div class="kv-item"><span>Degree / Strength</span><strong>${hit.degree} / ${hit.weighted_degree}</strong></div>
+    <div class="kv-item"><span>Betweenness</span><strong>${hit.betweenness_centrality}</strong></div>
+    <div class="kv-item"><span>Clustering</span><strong>${hit.clustering_coefficient}</strong></div>
+    <div class="kv-item"><span>Inti Terdekat</span><strong>${hit.nearest_mito_core || "-"} (${hit.hops_to_core ?? "-"} hop)</strong></div>
+  `;
+}
+
+const netCanvasEl = $("#networkCanvas");
+netCanvasEl.addEventListener("pointerdown", (e) => {
+  const { mx, my } = getCanvasCoords(netCanvasEl, e.clientX, e.clientY);
+  const hitRadius = e.pointerType === "touch" ? 30 : 22;
+  const hit = state.netNodes.find((n) => Math.hypot(n.x - mx, n.y - my) <= hitRadius);
   if (hit) {
-    state.draggingNode = hit; state.selectedNode = hit;
-    $("#selectedNodeBox").innerHTML = `
-      <div class="kv-item"><span>Gen</span><strong>${esc(hit.gene)}</strong></div>
-      <div class="kv-item"><span>Kategori</span><strong>${esc(hit.category)}</strong></div>
-      <div class="kv-item"><span>Degree / Strength</span><strong>${hit.degree} / ${hit.weighted_degree}</strong></div>
-      <div class="kv-item"><span>Betweenness</span><strong>${hit.betweenness_centrality}</strong></div>
-      <div class="kv-item"><span>Clustering</span><strong>${hit.clustering_coefficient}</strong></div>
-      <div class="kv-item"><span>Inti Terdekat</span><strong>${hit.nearest_mito_core || "-"} (${hit.hops_to_core ?? "-"} hop)</strong></div>
-    `;
+    e.preventDefault();
+    state.draggingNode = hit;
+    selectNetworkNode(hit);
+    try { netCanvasEl.setPointerCapture(e.pointerId); } catch (_) {}
     drawNetwork();
   }
 });
-window.addEventListener("mouseup", () => { state.draggingNode = null; });
-$("#networkCanvas").addEventListener("mousemove", (e) => {
-  const { mx, my } = getCanvasCoords(e.target, e);
-  if (state.draggingNode) { state.draggingNode.x = mx; state.draggingNode.y = my; drawNetwork(); return; }
-  const hit = state.netNodes.find((n) => Math.hypot(n.x - mx, n.y - my) <= 22) || null;
-  if (hit !== state.hoveredNode) { state.hoveredNode = hit; e.target.style.cursor = hit ? "pointer" : "default"; drawNetwork(); }
+netCanvasEl.addEventListener("pointermove", (e) => {
+  const { mx, my } = getCanvasCoords(netCanvasEl, e.clientX, e.clientY);
+  if (state.draggingNode) {
+    e.preventDefault();
+    const W = state.netLogicalW || 400, H = state.netLogicalH || 360;
+    state.draggingNode.x = Math.max(24, Math.min(W - 24, mx));
+    state.draggingNode.y = Math.max(28, Math.min(H - 24, my));
+    drawNetwork();
+    return;
+  }
+  if (e.pointerType !== "touch") {
+    const hit = state.netNodes.find((n) => Math.hypot(n.x - mx, n.y - my) <= 22) || null;
+    if (hit !== state.hoveredNode) { state.hoveredNode = hit; netCanvasEl.style.cursor = hit ? "pointer" : "default"; drawNetwork(); }
+  }
 });
+const stopNetDrag = () => { state.draggingNode = null; };
+netCanvasEl.addEventListener("pointerup", stopNetDrag);
+netCanvasEl.addEventListener("pointercancel", stopNetDrag);
+window.addEventListener("pointerup", stopNetDrag);
 
 // --- Core Matrix & Thresholds ---
 function renderCoreMatrix(proteins) {
