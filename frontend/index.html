@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2.4" />
+  <link rel="stylesheet" href="styles.css?v=2.5" />
   <script src="vendor/three.min.js"></script>
   <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 </head>
@@ -78,10 +78,10 @@
               Menggantikan pencarian manual lintas 11+ database dan antrean <em>de novo folding</em> 5–10 menit: <strong>MitoDock-PPI</strong> menggabungkan struktur 3D prahitung <strong>AlphaFold DB</strong>, <strong>SVD rigid-body docking terkomputasi vektor</strong>, dan <strong>concurrent multi-API mining</strong> untuk mengklasifikasikan protein mitokondria kanonik/non-kanonik serta menguji 12 kondisi patofisiologis secara instan — lengkap dengan unggah &amp; ekspor AlphaFold 3.
             </p>
             <div class="hero-specs">
-              <div class="spec-item"><span class="spec-val">&lt; 2 dtk</span><span class="spec-lbl">Concurrent API + SVD</span></div>
-              <div class="spec-item"><span class="spec-val">AlphaFold DB</span><span class="spec-lbl">3D Prahitung + Upload AF3</span></div>
+              <div class="spec-item"><span class="spec-val" data-i18n="spec1_val">&lt; 2 dtk</span><span class="spec-lbl" data-i18n="spec1_lbl">Concurrent API + SVD</span></div>
+              <div class="spec-item"><span class="spec-val">AlphaFold DB</span><span class="spec-lbl" data-i18n="spec2_lbl">3D Prahitung + Upload AF3</span></div>
               <div class="spec-item"><span class="spec-val">11+ DB Live</span><span class="spec-lbl">UniProt · PubMed · STRING</span></div>
-              <div class="spec-item"><span class="spec-val">12 Kondisi</span><span class="spec-lbl">Perturbasi PTM &amp; EPS</span></div>
+              <div class="spec-item"><span class="spec-val" data-i18n="spec4_val">12 Kondisi</span><span class="spec-lbl" data-i18n="spec4_lbl">Perturbasi PTM &amp; EPS</span></div>
             </div>
           </div>
           <div class="hero-3d-stage">
@@ -113,7 +113,7 @@
           <div class="field-group span-2">
             <label for="geneSearchInput" data-i18n="lbl_search">2. Cari Protein Apa Saja via Internet (UniProtKB Live Search)</label>
             <div class="autocomplete-row">
-              <input id="geneSearchInput" list="uniprotDatalist" placeholder="Ketik protein apa saja (mis. Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)..." autocomplete="off" />
+              <input id="geneSearchInput" list="uniprotDatalist" data-i18n-placeholder="ph_gene_search" placeholder="Ketik protein apa saja (mis. Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)..." autocomplete="off" />
               <datalist id="uniprotDatalist"></datalist>
               <button id="liveSearchBtn" class="btn btn-mint-soft" type="button" data-i18n="btn_search_up">🌐 Cari UniProt</button>
               <button id="addGeneBtn" class="btn btn-secondary" type="button" data-i18n="btn_add">+ Tambah</button>
@@ -207,7 +207,7 @@
         <div class="section-banner">
           <h2 data-i18n="sec0_title">0. Vonis Klasifikasi (MitoProtein / Non-Canonical / Non-Mito), Validasi Reactome·InterPro·HPA·PDB &amp; Literatur</h2>
           <div class="lit-search-inline">
-            <input id="litSearchInput" placeholder="Cari paper di internet (mis. Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)..." />
+            <input id="litSearchInput" data-i18n-placeholder="ph_lit_search" placeholder="Cari paper di internet (mis. Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)..." />
             <button id="litSearchBtn" class="btn btn-mint-soft" type="button" data-i18n="btn_lit">🔎 Cari Jurnal</button>
           </div>
         </div>
@@ -254,9 +254,9 @@
           </div>
           <div class="action-bar">
             <button id="runDockingBtn" class="btn btn-primary" type="button" data-i18n="btn_dock">⚛️ Jalankan Real 3D Docking &amp; Bandingkan Kondisi</button>
-            <button id="downloadNormalPdbBtn" class="btn btn-mint-soft" type="button" disabled>⬇ PDB Normal</button>
-            <button id="downloadCondPdbBtn" class="btn btn-secondary" type="button" disabled>⬇ PDB Kondisi</button>
-            <button id="downloadAf3JsonBtn" class="btn btn-secondary" type="button" disabled>⬇ JSON AlphaFold 3</button>
+            <button id="downloadNormalPdbBtn" class="btn btn-mint-soft" type="button" data-i18n="btn_pdb_norm" disabled>⬇ PDB Normal</button>
+            <button id="downloadCondPdbBtn" class="btn btn-secondary" type="button" data-i18n="btn_pdb_cond" disabled>⬇ PDB Kondisi</button>
+            <button id="downloadAf3JsonBtn" class="btn btn-secondary" type="button" data-i18n="btn_af3_json" disabled>⬇ JSON AlphaFold 3</button>
           </div>
         </div>
         <div id="dockingResultsContainer" class="stack-gap">
@@ -317,7 +317,7 @@
           <h2 data-i18n="sec4_title">4. Matriks Hubungan dengan Kompleks Transpor &amp; Inti Mitokondria</h2>
         </div>
         <div class="card">
-          <p class="muted" style="margin-top:0">Pemetaan skor STRING &amp; mekanisme potensial terhadap <code>TOMM40, TOMM20, TOMM22, TOMM70, TIMM23, TIMM22, TIMM17A, VDAC1, SDHA, CYCS</code>.</p>
+          <p class="muted" style="margin-top:0" data-i18n="sec4_desc">Pemetaan skor STRING &amp; mekanisme potensial terhadap <code>TOMM40, TOMM20, TOMM22, TOMM70, TIMM23, TIMM22, TIMM17A, VDAC1, SDHA, CYCS</code>.</p>
           <div id="coreMatrixContainer" class="table-wrap"><div class="empty-state">Menunggu hasil analisis...</div></div>
         </div>
       </section>
@@ -345,7 +345,7 @@
           </div>
         </div>
 
-        <div class="docs-grid">
+        <div id="docsGridContainer" class="docs-grid">
           <article class="card doc-card">
             <h3>1. Pengenalan &amp; Tujuan Aplikasi</h3>
             <p><strong>MitoDock-PPI</strong> adalah platform analisis bioinformatika terpadu untuk memetakan interaksi protein-protein (PPI), mengklasifikasikan status lokalisasi mitokondria, dan menganalisis ikatan kimia antarmuka 3D pada kondisi fisiologis maupun patologis.</p>
@@ -410,6 +410,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=2.4"></script>
+  <script src="app.js?v=2.5"></script>
 </body>
 </html>

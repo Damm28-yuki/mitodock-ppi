@@ -465,8 +465,138 @@ CURATED_PROTEINS = {
 }
 
 
-def get_thresholds():
-    return PARAMETER_THRESHOLDS
+PARAMETER_THRESHOLDS_EN = [
+    {
+        "id": "plddt",
+        "category": "AlphaFold Confidence",
+        "name": "pLDDT (Predicted Local Distance Difference Test)",
+        "unit": "0–100 (%)",
+        "thresholds": [
+            {"range": ">= 90%", "meaning": "Very High — backbone and side-chain orientations are highly accurate; suitable for atomic-level bond analysis.", "status": "optimal"},
+            {"range": "80% – 89.9%", "meaning": "High / Confident — local fold is accurate; predicted interface residue contacts are reliable.", "status": "good"},
+            {"range": "70% – 79.9%", "meaning": "Moderate-Good (Use Caution) — when <80% at the interface, side-chain rotamers may shift by 1–2 Å; verify with PAE and bond geometry.", "status": "warning"},
+            {"range": "50% – 69.9%", "meaning": "Low Confidence — flexible loop or conformationally dynamic region; do not infer rigid binding.", "status": "caution"},
+            {"range": "< 50%", "meaning": "Very Low / Intrinsically Disordered Region (IDR) — unstructured in isolation, though capable of coupled folding upon receptor binding (e.g., TOMM20).", "status": "danger"},
+        ],
+        "interpretation_under_80": "When AlphaFold confidence (pLDDT) is < 80% at interface residues, side-chain rotamer coordinates carry ±1–3 Å uncertainty. For hydrogen bonds (≤3.5 Å) or salt bridges (≤4.0 Å), pLDDT < 80% indicates a possible dynamic/transient or fuzzy interaction rather than rigid adhesion unless confirmed by ipTM/PAE or wet-lab validation (Co-IP/cross-linking).",
+        "citation": "Jumper et al. (2021) Nature 596:583–589; Tunyasuvunakool et al. (2021) Nature 596:590–596."
+    },
+    {
+        "id": "iptm",
+        "category": "AlphaFold-Multimer Confidence",
+        "name": "ipTM (Interface Predicted TM-score)",
+        "unit": "0.00 – 1.00",
+        "thresholds": [
+            {"range": ">= 0.80", "meaning": "High-Confidence Complex Interface — inter-chain docking geometry is highly consistent across models; strong evidence of physical binding/adhesion.", "status": "optimal"},
+            {"range": "0.60 – 0.79", "meaning": "Twilight Zone / Moderate — weak, transient, or small interface (<800 Å²); requires supporting specific chemical bonds and STRING/biological evidence.", "status": "warning"},
+            {"range": "< 0.60", "meaning": "Unlikely Physical Binding / Unlocked Orientation — AlphaFold is uncertain whether both proteins form a stable complex, or only non-specific contacts occur.", "status": "danger"},
+        ],
+        "interpretation_under_80": "ipTM < 0.80 (especially < 0.60) indicates that even if individual monomers fold well (high pTM), the inter-chain docking interface remains ambiguous or low-affinity.",
+        "citation": "Evans et al. (2022) bioRxiv / AlphaFold-Multimer; O'Reilly et al. (2023) Nature Communications."
+    },
+    {
+        "id": "pdockq",
+        "category": "Docking Quality",
+        "name": "pDockQ (Predicted DockQ Score)",
+        "unit": "0.00 – 1.00",
+        "thresholds": [
+            {"range": ">= 0.50", "meaning": "High-Quality True PPI — high structural complex accuracy with strong probability of a biologically real interaction.", "status": "optimal"},
+            {"range": "0.23 – 0.49", "meaning": "Acceptable DockQ (CAPRI Threshold) — structurally valid complex; typically transient interactions or moderate-sized interfaces.", "status": "good"},
+            {"range": "< 0.23", "meaning": "Below Valid Interaction Threshold — high false-positive risk; direct binding is unlikely without cofactors, membranes, or PTMs.", "status": "danger"},
+        ],
+        "citation": "Bryant, Pozzati & Elofsson (2022) Nature Communications 13:1265."
+    },
+    {
+        "id": "pae",
+        "category": "AlphaFold Alignment Error",
+        "name": "Interface PAE (Predicted Aligned Error)",
+        "unit": "Ångström (Å)",
+        "thresholds": [
+            {"range": "< 5.0 Å", "meaning": "Very Tight — relative positioning of Domain A vs. Domain B is highly precise; indicative of stable/strong adhesion.", "status": "optimal"},
+            {"range": "5.0 – 12.0 Å", "meaning": "Moderate / Flexible — physical contact occurs with hinge flexibility or a transient encounter complex.", "status": "warning"},
+            {"range": "> 15.0 Å", "meaning": "Unlocked — relative orientation between the two chains is uncoupled / no stable direct complex.", "status": "danger"},
+        ],
+        "citation": "Jumper et al. (2021) Nature; Varadi et al. (2022) Nucleic Acids Res (AlphaFold DB)."
+    },
+    {
+        "id": "hbond_dist",
+        "category": "Chemical Bond Geometry",
+        "name": "Hydrogen Bond Distance (Donor–Acceptor N/O)",
+        "unit": "Ångström (Å)",
+        "thresholds": [
+            {"range": "2.2 – 2.8 Å", "meaning": "Strong / Charge-Assisted Hydrogen Bond — large energetic contribution (~2–5 kcal/mol).", "status": "optimal"},
+            {"range": "2.8 – 3.5 Å", "meaning": "Standard Hydrogen Bond — confers directional specificity across protein–protein interfaces (~0.5–2.0 kcal/mol).", "status": "good"},
+            {"range": "> 3.5 Å", "meaning": "Too Distant for Direct H-Bond — weak dipole attraction or water-mediated bridge only.", "status": "warning"},
+        ],
+        "citation": "Baker & Hubbard (1984) Prog. Biophys. Mol. Biol. 44:97–179; McDonald & Thornton (1994) J. Mol. Biol. 238:777–793."
+    },
+    {
+        "id": "salt_bridge",
+        "category": "Chemical Bond Geometry",
+        "name": "Salt Bridge / Ionic Bond (Lys/Arg/His+ ↔ Asp/Glu−)",
+        "unit": "Ångström (Å)",
+        "thresholds": [
+            {"range": "<= 4.0 Å", "meaning": "True Salt Bridge — strong electrostatic + H-bond lock anchoring recognition specificity or adhesion.", "status": "optimal"},
+            {"range": "4.0 – 6.0 Å", "meaning": "Long-Range Electrostatic Steering — guides partner approach prior to docking (encounter complex), but not a tight contact salt bridge.", "status": "warning"},
+        ],
+        "citation": "Barlow & Thornton (1983) J. Mol. Biol. 168:867–885; Kumar & Nussinov (2002) ChemBioChem 3:604–617."
+    },
+    {
+        "id": "hydrophobic",
+        "category": "Chemical Bond Geometry",
+        "name": "Hydrophobic & Van der Waals Contacts (Nonpolar Heavy Atoms)",
+        "unit": "Ångström (Å)",
+        "thresholds": [
+            {"range": "3.4 – 4.5 Å", "meaning": "Tight Hydrophobic Packing — primary thermodynamic driver (hydrophobic effect) stabilizing protein adhesion.", "status": "optimal"},
+            {"range": "4.5 – 5.5 Å", "meaning": "Weak / Peripheral Van der Waals Contact — supports surface shape complementarity.", "status": "good"},
+            {"range": "< 2.5 Å (non-covalent)", "meaning": "Steric Clash — non-physical atomic overlap indicating docking artifact or bulky mutation/PTM disruption (e.g., diabetic glycation).", "status": "danger"},
+        ],
+        "citation": "Chothia & Janin (1975) Nature 256:705–708; Janin, Bahadur & Chakrabarti (2008) Q. Rev. Biophys. 41:133–180."
+    },
+    {
+        "id": "bsa",
+        "category": "Transient vs Stable Adhesion",
+        "name": "Buried Surface Area (BSA / Interface Area)",
+        "unit": "Å²",
+        "thresholds": [
+            {"range": ">= 1500 Å²", "meaning": "Stable Adhesion / Obligate Complex — extensive contact surface characteristic of permanent respiratory subunits or tightly bound porins.", "status": "optimal"},
+            {"range": "800 – 1499 Å²", "meaning": "Moderate Non-Obligate Complex — can adhere stably or switch conformation depending on ligands, phosphorylation, or ΔΨm.", "status": "good"},
+            {"range": "400 – 799 Å²", "meaning": "Transient Interaction (Kiss-and-Run / Signaling / Transport Handoff) — typical of TOMM20 MTS recognition (~500–750 Å²) or transient kinase signaling.", "status": "warning"},
+            {"range": "< 400 Å²", "meaning": "Crystal / Non-Specific Contact — too small for meaningful biological binding without strong orthogonal evidence.", "status": "danger"},
+        ],
+        "citation": "Nooren & Thornton (2003) EMBO J. 22:3486–3492; Bahadur et al. (2004) J. Mol. Biol. 336:943–955."
+    },
+    {
+        "id": "dg_kd",
+        "category": "Thermodynamics & Affinity",
+        "name": "Binding Free Energy (ΔG_bind) & Dissociation Constant (Kd)",
+        "unit": "kcal/mol & M",
+        "thresholds": [
+            {"range": "ΔG <= -10.0 kcal/mol (Kd < 50 nM)", "meaning": "Very High Affinity / Tight Adhesion — long-lived complex (half-life minutes to hours).", "status": "optimal"},
+            {"range": "-10.0 < ΔG <= -7.0 kcal/mol (Kd 50 nM – 10 µM)", "meaning": "Moderate Affinity / Dynamic Complex — stable binding that remains responsive to cellular/diabetic regulation.", "status": "good"},
+            {"range": "-7.0 < ΔG <= -4.5 kcal/mol (Kd 10 µM – 500 µM)", "meaning": "Transient / Temporary Interaction — typical of protein handoff to TOMM40/TIMM23 or short-lived signaling.", "status": "warning"},
+            {"range": "ΔG > -4.5 kcal/mol (Kd > 1 mM)", "meaning": "Very Weak / Unstable — does not form a physiologically meaningful complex.", "status": "danger"},
+        ],
+        "citation": "Vangone & Bonvin (2015) eLife 4:e07454 (PRODIGY); Nooren & Thornton (2003) J. Mol. Biol. 325:991–1018."
+    },
+    {
+        "id": "localization_tools",
+        "category": "Mitochondrial Classification Tools",
+        "name": "MitoCarta 3.0, COMPARTMENTS, DeepLoc 2.1, TargetP 2.0, DeepMito",
+        "unit": "Probability / Score (0–1 or 0–5)",
+        "thresholds": [
+            {"range": "MitoCarta 3.0 = Yes", "meaning": "Curated Canonical Mitochondrial Protein (1,136 human / 1,140 mouse genes backed by MS/MS, GFP, and literature).", "status": "optimal"},
+            {"range": "COMPARTMENTS >= 4.0 / 5.0", "meaning": "Strong Mitochondrial Localization Evidence across Knowledge + Experiments + Text Mining (JensenLab).", "status": "good"},
+            {"range": "DeepLoc 2.1 Mito >= 0.50 & TargetP 2.0 mTP >= 0.50", "meaning": "Possesses Classical N-Terminal Targeting Signal (MTS) for canonical TOMM20 → TOMM40 → TIMM23 import.", "status": "good"},
+            {"range": "MitoCarta = No, TargetP mTP < 0.30 & Strong TOMM/VDAC/TIMM Interaction", "meaning": "Strong Non-Canonical Mitochondrial Protein Candidate (Dual-Localized / Internal Signal / Moonlighting / Stress-Translocated).", "status": "warning"},
+        ],
+        "citation": "Rath et al. (2021) Nucleic Acids Res (MitoCarta 3.0); Binder et al. (2014) Database (COMPARTMENTS); Thumuluri et al. (2022) Nucleic Acids Res (DeepLoc 2); Almagro Armenteros et al. (2019) Life Sci Alliance (TargetP 2.0); Savojardo et al. (2020) Bioinformatics (DeepMito)."
+    },
+]
+
+
+def get_thresholds(lang: str = "id"):
+    return PARAMETER_THRESHOLDS_EN if str(lang).lower() == "en" else PARAMETER_THRESHOLDS
 
 
 def get_mito_core_panel():

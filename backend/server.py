@@ -391,8 +391,10 @@ class MitoDockHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/thresholds":
+            qs = urllib.parse.parse_qs(parsed.query)
+            lang = (qs.get("lang", ["id"])[0] or "id").lower()
             return self._send_json({
-                "thresholds": get_thresholds(),
+                "thresholds": get_thresholds(lang=lang),
                 "mito_core_panel": get_mito_core_panel(),
                 "conditions": list(CONDITIONS.values()),
                 "organisms": ORGANISMS,

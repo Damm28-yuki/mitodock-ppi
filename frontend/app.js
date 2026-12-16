@@ -65,9 +65,31 @@ const I18N = {
     net_table: "Tabel Metrik Topologi Graf",
     sec4_title: "4. Matriks Hubungan dengan Kompleks Transpor & Inti Mitokondria",
     sec5_title: "5. Panduan Parameter, Batas Threshold (AlphaFold <80%, Ångström, BSA, Kd) & Literatur",
-    sec6_title: "6. Dokumentasi & Metodologi Ilmiah MitoDock-PPI (Pengenalan, Docking Patologis & EPS, Justifikasi Klasifikasi)",
+    spec1_val: "< 2 dtk",
+    spec1_lbl: "Concurrent API + SVD",
+    spec2_lbl: "3D Prahitung + Upload AF3",
+    spec4_val: "12 Kondisi",
+    spec4_lbl: "Perturbasi PTM & EPS",
+    ph_gene_search: "Ketik protein apa saja (mis. Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)...",
+    ph_lit_search: "Cari paper di internet (mis. Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)...",
+    btn_pdb_norm: "⬇ PDB Normal",
+    btn_pdb_cond: "⬇ PDB Kondisi",
+    btn_af3_json: "⬇ JSON AlphaFold 3",
+    sec4_desc: "Pemetaan skor STRING &amp; mekanisme potensial terhadap <code>TOMM40, TOMM20, TOMM22, TOMM70, TIMM23, TIMM22, TIMM17A, VDAC1, SDHA, CYCS</code>.",
+    sec6_title: "6. Scientific Paper (ID & EN), Dokumentasi & Metodologi Ilmiah MitoDock-PPI",
   },
   en: {
+    spec1_val: "< 2 sec",
+    spec1_lbl: "Concurrent API + SVD",
+    spec2_lbl: "Pre-computed 3D + AF3 Upload",
+    spec4_val: "12 States",
+    spec4_lbl: "PTM & EPS Perturbations",
+    ph_gene_search: "Type any protein (e.g., Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)...",
+    ph_lit_search: "Search scientific papers online (e.g., Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)...",
+    btn_pdb_norm: "⬇ Normal PDB",
+    btn_pdb_cond: "⬇ Condition PDB",
+    btn_af3_json: "⬇ AlphaFold 3 JSON",
+    sec4_desc: "STRING score mapping &amp; potential mechanisms against <code>TOMM40, TOMM20, TOMM22, TOMM70, TIMM23, TIMM22, TIMM17A, VDAC1, SDHA, CYCS</code>.",
     badge_live: "Live Multi-DB · Real 3D AlphaFold",
     subtitle: "UniProtKB · AlphaFold DB · RCSB PDB · Reactome · InterPro · HPA · PubMed/OpenAlex · STRING",
     btn_docs_top: "Docs & Methodology",
@@ -127,7 +149,226 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
-function applyLanguage(lang) {
+function tr(idText, enText) {
+  return state.lang === "en" ? enText : idText;
+}
+
+const CONDITION_OPT_LABELS = {
+  id: {
+    diabetes_hyperglycemia: "Diabetes Mellitus — Hiperglikemia (AGEs Glycation + O-GlcNAcylation)",
+    diabetes_ros: "Diabetes — Stres Oksidatif Berat (High ROS / Cys-SOH & 3-Nitrotyrosine)",
+    hyperlipidemia: "Hyperlipidemia / Lipotoksisitas (4-HNE Adducts + S-Palmitoylation)",
+    hyperinsulinemia: "Hyperinsulinemia (Hiper-Fosforilasi Ser/Thr & PI3K/GSK3β)",
+    alzheimer_ad: "Alzheimer's Disease (Blokade Aβ42/Tau VDAC1/TOMM40 + Cys-SNO)",
+    mito_dysfunction: "Mitochondrial Dysfunction (Kolaps ΔΨm + Gagal ETC + Deplesi ATP)",
+    eps_mit_c2c12: "EPS C2C12 — Moderate-Intensity Training (MIT, ~1 Hz Sustained)",
+    eps_hit_c2c12: "EPS C2C12 — High-Intensity Training (HIT, 20–50 Hz Burst)",
+    covid19_sars2: "COVID-19 (SARS-CoV-2 ORF9b–TOMM70 Hijack + Cytokine ROS)",
+    influenza_iav: "Influenza A Virus (PB1-F2–TOMM40/VDAC1 Disruption & ΔΨm Loss)",
+    fever_hyperthermia: "Demam / Hipertermia (39.5–41 °C / 313 K Thermal Fluctuation)",
+    normal: "Normal Fisiologis Saja (pH 7.4, 37 °C)",
+  },
+  en: {
+    diabetes_hyperglycemia: "Diabetes Mellitus — Hyperglycemia (AGEs Glycation + O-GlcNAcylation)",
+    diabetes_ros: "Diabetes — Severe Oxidative Stress (High ROS / Cys-SOH & 3-Nitrotyrosine)",
+    hyperlipidemia: "Hyperlipidemia / Lipotoxicity (4-HNE Adducts + S-Palmitoylation)",
+    hyperinsulinemia: "Hyperinsulinemia (Chronic Ser/Thr Hyper-Phosphorylation & PI3K/GSK3β)",
+    alzheimer_ad: "Alzheimer's Disease (Aβ42/Tau VDAC1/TOMM40 Blockade + Cys-SNO)",
+    mito_dysfunction: "Mitochondrial Dysfunction (ΔΨm Collapse + ETC Failure + ATP Depletion)",
+    eps_mit_c2c12: "EPS C2C12 — Moderate-Intensity Training (MIT, ~1 Hz Sustained)",
+    eps_hit_c2c12: "EPS C2C12 — High-Intensity Training (HIT, 20–50 Hz Burst)",
+    covid19_sars2: "COVID-19 (SARS-CoV-2 ORF9b–TOMM70 Hijack + Cytokine ROS)",
+    influenza_iav: "Influenza A Virus (PB1-F2–TOMM40/VDAC1 Disruption & ΔΨm Loss)",
+    fever_hyperthermia: "Fever / Hyperthermia (39.5–41 °C / 313 K Thermal Fluctuation)",
+    normal: "Normal Physiological Baseline Only (pH 7.4, 37 °C)",
+  },
+};
+
+function locBackend(text) {
+  if (!text || state.lang !== "en") return String(text ?? "");
+  let s = String(text);
+  const exactMap = [
+    ["Ya — Berpeluang Kuat Dual-Localization (Mitokondria + Kompartemen Lain)", "Yes — High Dual-Localization Potential (Mitochondria + Other Compartment)"],
+    ["Tidak (Khusus Mitokondria Kanonik)", "No (Canonical Mitochondrial Resident)"],
+    ["Tidak Terbukti Dual-Localization ke Mitokondria", "No Evidence of Mitochondrial Dual-Localization"],
+    ["Tidak Terikat Stabil / Kontak Acak (Unlikely Physical Complex)", "Not Stably Bound / Random Contact (Unlikely Physical Complex)"],
+    ["Melekat Stabil / Kompleks Afinitas Tinggi (Stable Adhesion)", "Stable Adhesion / High-Affinity Complex"],
+    ["Interaksi Transient / Dinamis (Kiss-and-Run / Transport Handoff)", "Transient / Dynamic Interaction (Kiss-and-Run / Transport Handoff)"],
+    ["Penguatan / Adaptasi Positif (Stabilisasi Kompleks Fisiologis)", "Strengthening / Positive Adaptation (Physiological Complex Stabilization)"],
+    ["Pelemahan Moderat pada Antarmuka Ikatan", "Moderate Weakening at the Binding Interface"],
+    ["Gangguan Berat / Disrupsi Antarmuka Ikatan", "Severe Disruption of the Binding Interface"],
+    ["Dampak Minimal / Stabilitas Terjaga", "Minimal Impact / Stability Preserved"],
+    ["Diabetes Mellitus — Hiperglikemia (AGEs Glycation + O-GlcNAcylation)", "Diabetes Mellitus — Hyperglycemia (AGEs Glycation + O-GlcNAcylation)"],
+    ["Diabetes — Stres Oksidatif Berat (High ROS / Cys-SOH & 3-Nitrotyrosine)", "Diabetes — Severe Oxidative Stress (High ROS / Cys-SOH & 3-Nitrotyrosine)"],
+    ["Alzheimer's Disease (Blokade Aβ42/Tau pada VDAC1/TOMM40 + Cys S-Nitrosylation)", "Alzheimer's Disease (Aβ42/Tau VDAC1/TOMM40 Blockade + Cys S-Nitrosylation)"],
+    ["Hyperlipidemia / Lipotoksisitas (Aduk 4-HNE + S-Palmitoylation)", "Hyperlipidemia / Lipotoxicity (4-HNE Adducts + S-Palmitoylation)"],
+    ["Hyperinsulinemia (Hiper-Fosforilasi Ser/Thr & Disregulasi PI3K/GSK3β)", "Hyperinsulinemia (Ser/Thr Hyper-Phosphorylation & PI3K/GSK3β Dysregulation)"],
+    ["Mitochondrial Dysfunction (Kolaps ΔΨm + Gagal Kompleks I/II + Deplesi ATP)", "Mitochondrial Dysfunction (ΔΨm Collapse + Complex I/II Failure + ATP Depletion)"],
+    ["Demam / Hipertermia (39.5–41 °C / 313 K Thermal Fluctuation)", "Fever / Hyperthermia (39.5–41 °C / 313 K Thermal Fluctuation)"],
+    ["Normal Fisiologis (pH 7.4, 37 °C, Normoglikemia 5 mM)", "Normal Physiological (pH 7.4, 37 °C, Normoglycemia 5 mM)"],
+    ["Menambahkan gugus GlcNAc (~203 Da) yang menghalangi H-bond & fosforilasi fisiologis.", "Adds a bulky GlcNAc moiety (~203 Da) that sterically blocks H-bonds & physiological phosphorylation."],
+    ["Menetralkan muatan +1 Lys/Arg, memutus Salt Bridge & menambah halangan sterik ~144 Da.", "Neutralizes +1 Lys/Arg charge, breaks Salt Bridges & adds ~144 Da steric hindrance."],
+    ["Mengoksidasi gugus tiol Cys menjadi asam sulfenat (-SOH), mengganggu ikatan disulfida/H-bond.", "Oxidizes Cys thiol to sulfenic acid (-SOH), disrupting disulfide/H-bond networks."],
+    ["Menambahkan gugus nitro pada Tyr, menurunkan pKa dan mengganggu interaksi aromatik/H-bond.", "Adds a nitro group to Tyr, lowering pKa and disrupting aromatic/H-bond interactions."],
+    ["Mengubah muatan menjadi -2 (-PO₃²⁻), memicu tolakan elektrostatik terhadap residu negatif antarmuka.", "Introduces a -2 charge (-PO₃²⁻), triggering electrostatic repulsion against negatively charged interface residues."],
+    ["Aduk Michael lipid bulky (~156 Da) yang menghalangi kontak hidrofobik/elektrostatik.", "Bulky lipid Michael adduct (~156 Da) obstructing hydrophobic/electrostatic interface contacts."],
+    ["S-nitrosilasi tiol Cys mengganggu konformasi antarmuka dan stabilitas kanal VDAC1/TOMM40.", "Cys thiol S-nitrosylation perturbs interface conformation and VDAC1/TOMM40 channel stability."],
+    ["Protonasi His+ (pH 6.75) & torsi dipol medan listrik mengubah geometri elektrostatik antarmuka.", "His+ protonation (pH 6.75) & electric-field dipole torque shift interface electrostatics."],
+    ["Penyelarasan dipol adaptif & fosforilasi AMPK menstabilkan kopling antarmuka fisiologis.", "Adaptive dipole alignment & AMPK phosphorylation stabilize physiological interface coupling."],
+    ["Fluktuasi termal 313 K meningkatkan entropi loop dan melonggarkan ikatan non-kovalen lemah.", "313 K thermal fluctuations increase loop entropy and weaken peripheral non-covalent contacts."],
+  ];
+  for (const [idStr, enStr] of exactMap) {
+    if (s.includes(idStr)) s = s.split(idStr).join(enStr);
+  }
+  const phraseMap = [
+    ["Konfidensi Tinggi: Interface pLDDT", "High Confidence: Interface pLDDT"],
+    ["dan PAE antarmuka", "and interface PAE"],
+    ["PERINGATAN: Interface pLDDT", "WARNING: Interface pLDDT"],
+    ["< 80%: posisi rantai samping", "< 80%: side-chain rotamer"],
+    ["atau ipTM", "or ipTM"],
+    ["dengan BSA", "with BSA"],
+    ["Di bawah ambang batas fisik interaksi langsung; mungkin butuh kofaktor/membran atau hanya tidak berikatan.", "Below physical direct-binding thresholds; may require cofactors/membranes or represents non-binding."],
+    ["Memenuhi kriteria pelekatan stabil (BSA besar, ΔG kuat, ikatan antarmuka rapat).", "Meets stable adhesion criteria (large BSA, strong ΔG, tight interface bonds)."],
+    ["Menunjukkan interaksi transient/dinamis (kiss-and-run, handoff transpor, atau sinyal sesaat).", "Indicates transient/dynamic interaction (kiss-and-run, transport handoff, or transient signaling)."],
+    ["Pada kondisi ", "Under "],
+    [", perubahan energi bebas ΔΔG =", ", binding free-energy shift ΔΔG ="],
+    ["(perubahan Kd", "(Kd fold-change"],
+    ["dengan Δ ikatan kimia =", "with Δ chemical bonds ="],
+    ["Glikasi non-enzimatik Lys/Arg (aduk CML/MG-H1 menetralkan muatan +1 & menambah halangan sterik ~144 Da) + O-GlcNAcylation Ser/Thr (jalur HBP).", "Non-enzymatic Lys/Arg glycation (CML/MG-H1 adducts neutralize +1 charge & add ~144 Da steric bulk) + Ser/Thr O-GlcNAcylation (HBP flux)."],
+    ["Ledakan ROS mitokondria: sulfenilasi Cys (-SOH), oksidasi Met menjadi sulfoksida, dan nitrasi Tyr mengganggu inti hidrofobik & H-bond.", "Mitochondrial ROS burst: Cys sulfenylation (-SOH), Met sulfoxidation, and Tyr nitration disrupt hydrophobic cores & H-bonds."],
+    ["Oligomer Aβ42/APP menyumbat pori TOMM40/VDAC1, mengubah selektivitas ion, disertai S-nitrosilasi Cys (Cys-SNO) & beban berlebih Ca²⁺/Cu²⁺.", "Aβ42/APP oligomers clog TOMM40/VDAC1 pores, altering ion selectivity alongside Cys S-nitrosylation (Cys-SNO) & Ca²⁺/Cu²⁺ overload."],
+    ["Peroksidasi lipid menghasilkan aduk Michael 4-hidroksinonenal (4-HNE) pada Cys/His/Lys serta palmitoilasi abnormal dan remodeling kardiolipin membran.", "Lipid peroxidation generates 4-HNE Michael adducts on Cys/His/Lys plus aberrant palmitoylation and membrane cardiolipin remodeling."],
+    ["Pensinyalan insulin kronis memicu fosforilasi persisten (gugus -PO₃²⁻) pada residu Ser/Thr antarmuka, mengubah tolakan elektrostatik & ikatan HK2/AKT1.", "Chronic insulin signaling drives persistent Ser/Thr phosphorylation (-PO₃²⁻) at interface residues, altering electrostatic repulsion & HK2/AKT1 binding."],
+    ["Hilangnya potensial membran dalam (ΔΨm) menghentikan gaya tarik elektroforetik impor TIMM23/TOMM40 disertai karbonilasi oksidatif.", "Loss of inner membrane potential (ΔΨm) halts electrophoretic TIMM23/TOMM40 import pull alongside oxidative carbonylation."],
+    ["Stimulasi pulsa listrik intensitas sedang mengaktifkan jalur adaptif AMPK/PGC-1α/CaMKII, eustres ROS ringan, dan penyelarasan dipol yang memperkuat kopling OMM/IMM.", "Moderate-intensity electrical pulse stimulation activates adaptive AMPK/PGC-1α/CaMKII signaling, mild ROS eustress, and dipole alignment strengthening OMM/IMM coupling."],
+    ["Pulsa frekuensi tinggi memicu asidosis laktat akut (pH 6.7–6.8, protonasi His), lonjakan Ca²⁺/ROS sesaat, torsi dipol medan listrik & aktivasi mitofagi AMPK-ULK1.", "High-frequency bursts trigger acute lactic acidosis (pH 6.7–6.8, His protonation), transient Ca²⁺/ROS surge, electric-field dipole torque & AMPK-ULK1 mitophagy."],
+    ["Protein aksesori SARS-CoV-2 ORF9b menduduki kantong hidrofobik TOMM70 CTD (menghalangi HSP90/MAVS/IFN-I) disertai stres oksidatif badai sitokin.", "SARS-CoV-2 ORF9b occupies the TOMM70 CTD hydrophobic pocket (blocking HSP90/MAVS/IFN-I) alongside cytokine-storm oxidative stress."],
+    ["PB1-F2 masuk melalui kanal TOMM40 dan mengganggu kompleks VDAC1/ANT3 (PTPC), menyebabkan fragmentasi mitokondria, kolaps ΔΨm, dan pelepasan Cytochrome c.", "PB1-F2 enters via TOMM40 and disrupts the VDAC1/ANT3 (PTPC) complex, causing mitochondrial fragmentation, ΔΨm collapse, and Cytochrome c release."],
+    ["Peningkatan energi kinetik termal (k_B T) dan entropi konformasional (-TΔS) meningkatkan fluktuasi RMSF loop antarmuka dan melonggarkan H-bond/vdW lemah.", "Elevated thermal kinetic energy (k_B T) and conformational entropy (-TΔS) raise interface loop RMSF and loosen weak H-bond/vdW contacts."],
+    ["Memiliki lokalisasi primer/sekunder di ", "Exhibits primary/secondary localization in "],
+    ["namun berasosiasi/bertranslokasi ke mitokondria", "yet associates with or translocates to mitochondria"],
+    ["melalui mekanisme non-kanonik/stres", "via non-canonical/stress-responsive mechanisms"],
+    ["Terlokalisasi primer di mitokondria", "Primarily localized to mitochondria"],
+    ["tanpa bukti kuat residensi di kompartemen lain.", "without strong evidence of residence in other compartments."],
+    ["Dominan berada di ", "Predominantly resides in "],
+    ["tanpa sinyal target mitokondria atau interaksi inti mitokondria yang signifikan.", "without mitochondrial targeting signals or significant core mitochondrial interactions."],
+    ["berinteraksi/bekerja pada antarmuka OMM", "interacts/operates at the OMM interface"],
+    ["antarmuka membran luar berdasarkan literatur", "outer membrane interface per literature"],
+    ["terlibat dengan kompleks IMM/IMS", "engages IMM/IMS complexes"],
+    ["rantai respirasi/matriks berdasarkan literatur", "respiratory chain/matrix per literature"],
+    ["Belum ada bukti kuat keharusan kerja di OMM/IMM; prediksi DeepMito mengarah ke", "No strong evidence of required OMM/IMM activity; DeepMito predicts"],
+    ["dengan skor rendah.", "with low confidence."],
+    ["Lihat entri UniProtKB terkait.", "See the linked UniProtKB entry."],
+    ["Tidak terdaftar di MitoCarta 3.0", "Not listed in MitoCarta 3.0"],
+    ["Terdaftar di MitoCarta 3.0", "Listed in MitoCarta 3.0"],
+  ];
+  for (const [idStr, enStr] of phraseMap) {
+    if (s.includes(idStr)) s = s.split(idStr).join(enStr);
+  }
+  return s;
+}
+
+function renderDocsSection(lang) {
+  const el = $("#docsGridContainer");
+  if (!el) return;
+  if (lang === "en") {
+    el.innerHTML = `
+      <article class="card doc-card">
+        <h3>1. Overview &amp; Research Objective</h3>
+        <p><strong>MitoDock-PPI</strong> is an integrated structural bioinformatics workbench for mapping protein–protein interactions (PPI), classifying mitochondrial localization status, and quantifying 3D interface chemical bonds across physiological and pathological microenvironments.</p>
+        <ul>
+          <li><strong>Accurate Classification</strong>: Separates <em>Canonical MitoProteins</em>, <em>Non-Canonical Mito Proteins</em> (dual-localized / moonlighting / stress-translocated), and <em>Non-Mito Proteins</em> across Human, Rat, and Mouse.</li>
+          <li><strong>Core Mitochondrial Hub Mapping</strong>: Evaluates interactions with OMM pores &amp; receptors (<code>TOMM40, TOMM20, TOMM22, TOMM70, VDAC1</code>), IMM translocases/ETC (<code>TIMM23, TIMM22, TIMM17A, SDHA</code>), and IMS (<code>CYCS</code>).</li>
+          <li><strong>Transient vs. Stable Adhesion Validation</strong>: Quantifies Ångström bond geometry, BSA, ΔG, Kd, ipTM, and pDockQ to distinguish transient handoff interactions from stable physical adhesion.</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>2. Real 3D AlphaFold Docking &amp; Chemical Bond Analysis</h3>
+        <p>Instead of synthetic helices, MitoDock-PPI downloads <strong>authentic AlphaFold DB 3D <code>.pdb</code> structures</strong> for both target proteins (or accepts uploaded AlphaFold-Multimer / AlphaFold 3 <code>.pdb</code>/<code>.cif</code> complexes).</p>
+        <ul>
+          <li><strong>SVD Broad-Surface Rigid Docking</strong>: Aligns both 3D structures along their widest surface planes via <em>Singular Value Decomposition</em> (SVD), followed by exact all-atom binary search for optimal interface contact.</li>
+          <li><strong>Bond Geometry (Ångström)</strong>: Salt Bridge (<code>Lys/Arg/His+ ↔ Asp/Glu− ≤ 4.0 Å</code>), Hydrogen Bond (<code>N/O ≤ 3.55 Å</code>), Disulfide (<code>Cys SG–SG ≤ 2.55 Å</code>), Hydrophobic/vdW (<code>C–C ≤ 4.55 Å</code>), π–π Stacking (<code>≤ 5.5 Å</code>), and Cation–π (<code>≤ 6.0 Å</code>).</li>
+          <li><strong>3D Stick Zoom-In</strong>: Non-bonding backbones render as <em>Cartoon</em> or <em>Surface</em>, while bonding residues highlight in <strong>Ball-and-Stick</strong> mode—clickable directly from any bond table row.</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>3. Pathological &amp; C2C12 EPS Perturbation Modeling</h3>
+        <p>MitoDock-PPI applies literature-parameterized post-translational modifications (PTMs), steric shifts, pH protonation, and thermal fluctuations directly to interface coordinates and recomputes <strong>ΔΔG</strong> and <strong>Kd fold-change</strong>:</p>
+        <ul>
+          <li><strong>Diabetes (Hyperglycemia &amp; ROS)</strong>: Non-enzymatic AGEs glycation (<code>CML/MG-H1</code> on <code>Lys/Arg</code>) + <code>O-GlcNAcylation</code> (<code>Ser/Thr</code>) + <code>Cys-SOH</code> / <code>3-NitroTyr</code>.</li>
+          <li><strong>Alzheimer's Disease</strong>: Aβ42/APP steric blockade of <code>VDAC1/TOMM40</code> channels + <code>Cys-SNO</code> S-nitrosylation + Ca²⁺/Cu²⁺ dyshomeostasis (<em>Devi et al. 2006; Manczak &amp; Reddy 2012</em>).</li>
+          <li><strong>Hyperlipidemia &amp; Hyperinsulinemia</strong>: <code>4-HNE</code> lipid peroxidation adducts on <code>Cys/His/Lys</code> and chronic <code>Ser/Thr</code> hyper-phosphorylation (<code>-PO₃²⁻</code>).</li>
+          <li><strong>C2C12 EPS (MIT ~1 Hz &amp; HIT 20–50 Hz)</strong>: Modeled via <strong>External Electric Field MD (EF-MD)</strong> + biochemical microenvironment: <strong>MIT (~1 Hz)</strong> models mild dipole alignment + adaptive AMPK/CaMKII phosphorylation; <strong>HIT (20–50 Hz)</strong> models acute lactic acidosis (<code>pH 6.75</code>, <code>His+</code> protonation), dipole torque, and Ca²⁺/ROS-driven AMPK-ULK1 mitophagy (<em>Nikolić et al. 2012; Laker et al. 2017</em>).</li>
+          <li><strong>COVID-19, Influenza A &amp; Fever</strong>: <em>SARS-CoV-2 ORF9b</em> competition at <code>TOMM70</code>; <em>Influenza PB1-F2</em> disruption of <code>TOMM40/VDAC1</code>; and <code>313 K</code> (39.5–41 °C) thermal fluctuations in fever.</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>4. Parameter Justification &amp; Classification Criteria</h3>
+        <p>MitoDock-PPI cross-validates functional characterization across <strong>11+ independent resources</strong>: UniProtKB, AlphaFold DB, RCSB PDB, Reactome, InterPro, Human Protein Atlas (HPA), PubMed/OpenAlex, MitoCarta 3.0, COMPARTMENTS, QuickGO, STRING v12, and sequence predictors (DeepLoc 2.1, TargetP 2.0, DeepMito).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Classification Category</th><th>Quantitative Justification Criteria in MitoDock-PPI</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pill-mint">Canonical MitoProtein</span></td><td>Curated in <strong>MitoCarta 3.0</strong>, or carries a classical N-terminal mitochondrial targeting signal (<code>TargetP mTP ≥ 0.50</code> / UniProt Transit Peptide) with primary mitochondrial residency.</td></tr>
+              <tr><td><span class="pill pill-amber">Non-Canonical Mito Protein</span></td><td><strong>Absent from MitoCarta 3.0</strong> (typically <code>TargetP noTP</code> / no classical N-terminal MTS), yet backed by ≥1 strong signal: <code>COMPARTMENTS ≥ 2.8/5</code>, <code>QuickGO Mito ≥ 0.25</code>, <code>DeepLoc Mito ≥ 0.35</code>, or strong direct STRING PPI (<code>≥ 0.65</code>) with core hubs <code>TOMM/TIMM/VDAC/SDHA/CYCS</code>.</td></tr>
+              <tr><td><span class="pill pill-gray">Non-Mito Protein</span></td><td>Absent from MitoCarta 3.0, low mitochondrial scores across COMPARTMENTS/QuickGO/DeepLoc, and no strong link to core mitochondrial complexes.</td></tr>
+              <tr><td><span class="pill pill-blue">Dual-Localization</span></td><td>Assigned <strong>Yes</strong> when the protein is evidenced in non-mitochondrial compartments (Cytosol/Nucleus/Sarcoplasm/ER) while also showing mitochondrial association or translocation via databases, PPI, or literature.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    `;
+  } else {
+    el.innerHTML = `
+      <article class="card doc-card">
+        <h3>1. Pengenalan &amp; Tujuan Aplikasi</h3>
+        <p><strong>MitoDock-PPI</strong> adalah platform analisis bioinformatika terpadu untuk memetakan interaksi protein-protein (PPI), mengklasifikasikan status lokalisasi mitokondria, dan menganalisis ikatan kimia antarmuka 3D pada kondisi fisiologis maupun patologis.</p>
+        <ul>
+          <li><strong>Klasifikasi Akurat</strong>: Memisahkan <em>Canonical MitoProtein</em>, <em>Non-Canonical Mito Protein</em> (lokalisasi ganda/moonlighting/translokasi stres), dan <em>Non-Mito Protein</em> lintas spesies Human, Rat, dan Mouse.</li>
+          <li><strong>Hubungan dengan Kompleks Inti</strong>: Mengevaluasi interaksi terhadap pori &amp; reseptor OMM (<code>TOMM40, TOMM20, TOMM22, TOMM70, VDAC1</code>), IMM (<code>TIMM23, TIMM22, TIMM17A, SDHA</code>), dan IMS (<code>CYCS</code>).</li>
+          <li><strong>Validasi Ikatan Nyata vs. Sementara</strong>: Membuktikan secara kuantitatif (Ångström, BSA, ΔG, Kd, ipTM, pDockQ) apakah dua protein sekadar berinteraksi singkat (<em>transient</em>) atau melekat stabil (<em>stable adhesion</em>).</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>2. Metode Real 3D Docking &amp; Analisis Ikatan Kimia</h3>
+        <p>Alih-alih menggunakan bentuk heliks sintetis, MitoDock-PPI mengunduh <strong>file struktur 3D <code>.pdb</code> AlphaFold DB asli</strong> untuk kedua protein target (atau menerima unggahan <code>.pdb</code>/<code>.cif</code> hasil AlphaFold-Multimer / AlphaFold 3).</p>
+        <ul>
+          <li><strong>SVD Broad-Surface Rigid Docking</strong>: Kedua struktur 3D disejajarkan pada bidang permukaan terluasnya melalui <em>Singular Value Decomposition</em> (SVD), lalu digeser dengan pencarian biner berjarak atomik eksak untuk mendapatkan antarmuka kontak optimal.</li>
+          <li><strong>Geometri Ikatan (Ångström)</strong>: Salt Bridge (<code>Lys/Arg/His+ ↔ Asp/Glu− ≤ 4.0 Å</code>), Hydrogen Bond (<code>N/O ≤ 3.55 Å</code>), Disulfide (<code>Cys SG–SG ≤ 2.55 Å</code>), Hidrofobik/vdW (<code>C–C ≤ 4.55 Å</code>), π–π Stacking (<code>≤ 5.5 Å</code>), dan Cation–π (<code>≤ 6.0 Å</code>).</li>
+          <li><strong>Visualisasi Stick Zoom-In</strong>: Bagian protein non-ikatan ditampilkan sebagai <em>Cartoon</em> atau <em>Surface</em>, sedangkan residu yang membentuk ikatan ditampilkan dalam mode <strong>Stick</strong> yang dapat di-<em>zoom in</em> langsung dari tombol maupun dengan mengklik baris tabel ikatan.</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>3. Metode Simulasi Docking Patologis &amp; EPS C2C12</h3>
+        <p>Untuk mensimulasikan gangguan dalam tubuh secara komputasi, MitoDock-PPI menerapkan perturbasi modifikasi pasca-translasi (PTM), pergeseran sterik, protonasi pH, atau fluktuasi termal langsung pada koordinat residu antarmuka lalu menghitung ulang <strong>ΔΔG</strong> dan perubahan <strong>Kd</strong>:</p>
+        <ul>
+          <li><strong>Diabetes (Hiperglikemia &amp; ROS)</strong>: Glikasi AGEs (<code>CML/MG-H1</code> pada <code>Lys/Arg</code>) + <code>O-GlcNAcylation</code> (<code>Ser/Thr</code>) + sulfenilasi <code>Cys-SOH</code> / <code>3-NitroTyr</code>.</li>
+          <li><strong>Alzheimer's Disease</strong>: Blokade sterik oligomer Aβ42/APP pada kanal <code>VDAC1/TOMM40</code> + <em>S-nitrosylation</em> (<code>Cys-SNO</code>) + dyshomeostasis Ca²⁺/Cu²⁺ (<em>Devi et al. 2006; Manczak &amp; Reddy 2012</em>).</li>
+          <li><strong>Hyperlipidemia &amp; Hyperinsulinemia</strong>: Aduk Michael peroksidasi lipid <code>4-HNE</code> pada <code>Cys/His/Lys</code> serta hiper-fosforilasi <code>Ser/Thr (-PO₃²⁻)</code> yang memicu tolakan elektrostatik.</li>
+          <li><strong>EPS C2C12 (MIT ~1 Hz &amp; HIT 20–50 Hz)</strong>: Dimodelkan via <strong>External Electric Field MD (EF-MD)</strong> + lingkungan mikro biokimia: <strong>MIT (~1 Hz)</strong> memodelkan penyelarasan dipol ringan + fosforilasi adaptif AMPK/CaMKII; <strong>HIT (20–50 Hz)</strong> memodelkan asidosis laktat akut (<code>pH 6.75</code>, protonasi <code>His+</code>), torsi dipol, dan lonjakan Ca²⁺/ROS pemicu mitofagi AMPK-ULK1 (<em>Nikolić et al. 2012; Laker et al. 2017</em>).</li>
+          <li><strong>COVID-19, Influenza A &amp; Demam</strong>: Kompetisi kantong <code>TOMM70</code> oleh <em>SARS-CoV-2 ORF9b</em>; gangguan kanal <code>TOMM40/VDAC1</code> oleh <em>Influenza PB1-F2</em>; serta fluktuasi termal <code>313 K</code> (39.5–41 °C) pada demam.</li>
+        </ul>
+      </article>
+      <article class="card doc-card">
+        <h3>4. Fungsi Parameter &amp; Justifikasi Klasifikasi Protein</h3>
+        <p>MitoDock-PPI memvalidasi karakterisasi fungsi dari <strong>11+ sumber independen</strong>: UniProtKB, AlphaFold DB, RCSB PDB, Reactome, InterPro, Human Protein Atlas (HPA), PubMed/OpenAlex, MitoCarta 3.0, COMPARTMENTS, QuickGO, STRING v12, serta prediktor sekuens (DeepLoc 2.1, TargetP 2.0, DeepMito).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kategori Klasifikasi</th><th>Kriteria Justifikasi Kuantitatif di MitoDock-PPI</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pill pill-mint">Canonical MitoProtein</span></td><td>Terdaftar dalam referensi kurasi <strong>MitoCarta 3.0</strong>, atau memiliki sinyal transit mitokondria klasik (<code>TargetP mTP ≥ 0.50</code> / anotasi UniProt Transit Peptide) dengan residensi primer mitokondria.</td></tr>
+              <tr><td><span class="pill pill-amber">Non-Canonical Mito Protein</span></td><td><strong>Absen dari MitoCarta 3.0</strong> (umumnya <code>TargetP noTP</code> / tanpa MTS N-terminal klasik), namun memiliki ≥1 bukti kuat: <code>COMPARTMENTS ≥ 2.8/5</code>, <code>QuickGO Mito ≥ 0.25</code>, <code>DeepLoc Mito ≥ 0.35</code>, atau interaksi langsung kuat (<code>STRING ≥ 0.65</code>) dengan hub inti <code>TOMM/TIMM/VDAC/SDHA/CYCS</code>.</td></tr>
+              <tr><td><span class="pill pill-gray">Non-Mito Protein</span></td><td>Tidak terdaftar di MitoCarta 3.0, skor COMPARTMENTS/QuickGO/DeepLoc mitokondria rendah, dan tidak memiliki koneksi kuat dengan kompleks inti mitokondria.</td></tr>
+              <tr><td><span class="pill pill-blue">Dual-Localization</span></td><td>Dinyatakan <strong>Ya</strong> apabila protein terbukti berada di kompartemen non-mitokondria (Sitosol/Nukleus/Sarkoplasma/ER) sekaligus memiliki bukti asosiasi/translokasi mitokondria dari database/PPI/literatur.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    `;
+  }
+}
+
+async function applyLanguage(lang) {
   state.lang = lang;
   $("#langIdBtn").classList.toggle("active", lang === "id");
   $("#langEnBtn").classList.toggle("active", lang === "en");
@@ -136,6 +377,45 @@ function applyLanguage(lang) {
     const key = el.dataset.i18n;
     if (dict[key]) el.innerHTML = dict[key];
   });
+  $$("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (dict[key]) el.placeholder = dict[key];
+  });
+
+  // Translate all 12 <select id="conditionSelect"> options
+  const optMap = CONDITION_OPT_LABELS[lang] || CONDITION_OPT_LABELS.id;
+  const condSel = $("#conditionSelect");
+  if (condSel) {
+    Array.from(condSel.options).forEach((opt) => {
+      if (optMap[opt.value]) opt.textContent = optMap[opt.value];
+    });
+  }
+
+  // Re-render Section 6 Docs
+  renderDocsSection(lang);
+
+  // Refresh localized thresholds from API
+  try {
+    const res = await fetch(`/api/thresholds?lang=${lang}`);
+    if (res.ok) {
+      const td = await res.json();
+      state.thresholds = td.thresholds || state.thresholds;
+      renderThresholds();
+    }
+  } catch (_) {}
+
+  // Re-render all loaded dynamic sections in the selected language immediately!
+  if (state.pipelineData?.proteins) {
+    renderConclusionsAndLiterature(state.pipelineData.proteins);
+    renderClassificationCards(state.pipelineData.proteins);
+    renderCoreMatrix(state.pipelineData.proteins);
+  }
+  if (state.dockingData) {
+    renderDockingResults(state.dockingData);
+  }
+  if (state.selectedNode) {
+    selectNetworkNode(state.selectedNode);
+  }
 }
 $("#langIdBtn").addEventListener("click", () => applyLanguage("id"));
 $("#langEnBtn").addEventListener("click", () => applyLanguage("en"));
@@ -608,7 +888,7 @@ function renderPortalsHtml(portals) {
 }
 
 function renderPapersHtml(papers) {
-  if (!papers || !papers.length) return `<div class="muted small" style="margin-top:8px">Gunakan tautan portal di atas untuk pencarian jurnal langsung.</div>`;
+  if (!papers || !papers.length) return `<div class="muted small" style="margin-top:8px">${tr("Gunakan tautan portal di atas untuk pencarian jurnal langsung.", "Use the external portal links above for direct literature queries.")}</div>`;
   return `<div class="paper-list">` + papers.map((pp) => `
     <div class="paper-item">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
@@ -616,7 +896,7 @@ function renderPapersHtml(papers) {
         ${pp.relevance_tag ? `<span class="pill pill-mint" style="font-size:0.68rem;white-space:nowrap">${esc(pp.relevance_tag)}</span>` : ""}
       </div>
       <div class="muted small" style="margin-top:3px"><strong>${esc(pp.journal)}</strong> (${esc(pp.year)})${pp.cited_by != null ? ` · Cited: ${pp.cited_by}` : ""}${pp.pmid ? ` · PMID: ${esc(pp.pmid)}` : ""}${pp.doi ? ` · DOI: ${esc(pp.doi)}` : ""}</div>
-      ${(pp.highlights || []).map((h) => `<div class="paper-highlight">🎯 <strong>Key Role:</strong> ${esc(h)}</div>`).join("")}
+      ${(pp.highlights || []).map((h) => `<div class="paper-highlight">🎯 <strong>${tr("Peran Kunci", "Key Role")}:</strong> ${esc(h)}</div>`).join("")}
     </div>
   `).join("") + `</div>`;
 }
@@ -627,54 +907,58 @@ function renderConclusionsAndLiterature(proteins) {
     const pdbs = p.pdb_structures || [], reactome = p.reactome || [], interpro = p.interpro || [], hpa = p.hpa || { available: false };
     const verdict = conc.verdict_short || conc.final_classification;
     const dualBadge = conc.dual_localization_status.startsWith("Ya") ? "badge-non_canonical" : "badge-non_mito";
+    const dualStatusLoc = locBackend(conc.dual_localization_status);
+    const dualDetailLoc = locBackend(conc.dual_localization_detail);
+    const ommImmLoc = locBackend(conc.omm_imm_requirement);
+    const genFuncLoc = locBackend(conc.general_function);
 
     const pdbHtml = pdbs.length
       ? `<div class="pdb-pills">${pdbs.map((s) => `<a class="pdb-pill" href="${esc(s.url)}" target="_blank" rel="noopener">PDB ${esc(s.pdb_id)} (${esc(s.method)}${s.resolution_A ? ` ${s.resolution_A}Å` : ""})</a>`).join("")}</div>`
       : `<div class="muted small">AlphaFold DB pLDDT: ${p.alphafold_db?.global_plddt || "-"}%</div>`;
-    const reacHtml = reactome.length ? `<div class="val-pills">${reactome.map((r) => `<a class="val-pill" href="${esc(r.url)}" target="_blank" rel="noopener">Reactome: ${esc(r.name)}</a>`).join("")}</div>` : `<div class="muted small">Tidak ada jalur Reactome langsung.</div>`;
-    const iprHtml = interpro.length ? `<div class="val-pills">${interpro.map((d) => `<a class="val-pill ipr" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.accession)}: ${esc(d.name)}</a>`).join("")}</div>` : `<div class="muted small">Tidak ada domain InterPro terpetakan.</div>`;
+    const reacHtml = reactome.length ? `<div class="val-pills">${reactome.map((r) => `<a class="val-pill" href="${esc(r.url)}" target="_blank" rel="noopener">Reactome: ${esc(r.name)}</a>`).join("")}</div>` : `<div class="muted small">${tr("Tidak ada jalur Reactome langsung.", "No direct Reactome pathways mapped.")}</div>`;
+    const iprHtml = interpro.length ? `<div class="val-pills">${interpro.map((d) => `<a class="val-pill ipr" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.accession)}: ${esc(d.name)}</a>`).join("")}</div>` : `<div class="muted small">${tr("Tidak ada domain InterPro terpetakan.", "No InterPro domains mapped.")}</div>`;
     const hpaHtml = hpa.available
       ? `<div class="val-pills">${(hpa.main_locations || []).map((l) => `<a class="val-pill hpa" href="${esc(hpa.url)}" target="_blank" rel="noopener">HPA Main: ${esc(l)}</a>`).join("")}${(hpa.additional_locations || []).map((l) => `<a class="val-pill hpa" href="${esc(hpa.url)}" target="_blank" rel="noopener">HPA Add: ${esc(l)}</a>`).join("")}${hpa.tissue_specificity ? `<span class="val-pill hpa">Tissue: ${esc(hpa.tissue_specificity)}</span>` : ""}</div>`
-      : `<div class="muted small"><a class="portal-link" href="${esc(hpa.url || 'https://www.proteinatlas.org')}" target="_blank" rel="noopener">↗ Cari di Human Protein Atlas</a></div>`;
+      : `<div class="muted small"><a class="portal-link" href="${esc(hpa.url || 'https://www.proteinatlas.org')}" target="_blank" rel="noopener">↗ ${tr("Cari di Human Protein Atlas", "Search Human Protein Atlas")}</a></div>`;
 
     return `
       <div class="conclusion-card">
         <div class="verdict-banner verdict-${esc(conc.badge)}">
           <div>
-            <div class="small muted">KESIMPULAN KLASIFIKASI PROTEIN (${conc.validation_sources_count || 6} SUMBER VALIDASI)</div>
+            <div class="small muted">${tr(`KESIMPULAN KLASIFIKASI PROTEIN (${conc.validation_sources_count || 6} SUMBER VALIDASI)`, `PROTEIN CLASSIFICATION VERDICT (${conc.validation_sources_count || 6} VALIDATION SOURCES)`)}</div>
             <div class="verdict-title">${esc(conc.protein)} (${esc(conc.uniprot_id)}) → ${esc(verdict)}</div>
             <div class="small muted">${esc(p.uniprot.name)} · ${p.uniprot.length} aa</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <span class="badge badge-${esc(conc.badge)}">${esc(verdict)}</span>
-            <span class="badge ${dualBadge}">${esc(conc.dual_localization_status)}</span>
+            <span class="badge ${dualBadge}">${esc(dualStatusLoc)}</span>
           </div>
         </div>
         <div class="conclusion-grid">
           <div class="conclusion-box">
             <h4>1. Dual-Localization</h4>
-            <div><strong>${esc(conc.dual_localization_status)}</strong></div>
-            <div class="muted" style="margin-top:4px">${esc(conc.dual_localization_detail)}</div>
+            <div><strong>${esc(dualStatusLoc)}</strong></div>
+            <div class="muted" style="margin-top:4px">${esc(dualDetailLoc)}</div>
           </div>
           <div class="conclusion-box">
-            <h4>2. Fungsi Umum (UniProt) &amp; RCSB PDB</h4>
-            <div>${esc(conc.general_function)}</div>
+            <h4>${tr("2. Fungsi Umum (UniProt) &amp; RCSB PDB", "2. General Function (UniProt) &amp; RCSB PDB")}</h4>
+            <div>${esc(genFuncLoc)}</div>
             <div style="margin-top:8px"><strong>RCSB PDB:</strong></div>
             ${pdbHtml}
           </div>
           <div class="conclusion-box">
-            <h4>3. Peran Mitokondria (OMM vs. IMM)</h4>
-            <div>${esc(conc.omm_imm_requirement)}</div>
+            <h4>${tr("3. Peran Mitokondria (OMM vs. IMM)", "3. Mitochondrial Role (OMM vs. IMM)")}</h4>
+            <div>${esc(ommImmLoc)}</div>
           </div>
           <div class="conclusion-box">
-            <h4>4. Validasi Multi-Sumber (Reactome · InterPro · HPA)</h4>
+            <h4>${tr("4. Validasi Multi-Sumber (Reactome · InterPro · HPA)", "4. Multi-Source Validation (Reactome · InterPro · HPA)")}</h4>
             <div class="small"><strong>Reactome Pathways:</strong></div>${reacHtml}
             <div class="small" style="margin-top:6px"><strong>InterPro Domains:</strong></div>${iprHtml}
             <div class="small" style="margin-top:6px"><strong>Human Protein Atlas:</strong></div>${hpaHtml}
           </div>
         </div>
         <div style="margin-top:14px">
-          <strong style="font-size:0.84rem;color:var(--teal)">📚 Referensi Jurnal &amp; Highlight Literatur (${esc(lit.source)}):</strong>
+          <strong style="font-size:0.84rem;color:var(--teal)">📚 ${tr("Referensi Jurnal &amp; Highlight Literatur", "Peer-Reviewed References &amp; Functional Highlights")} (${esc(lit.source)}):</strong>
           ${renderPortalsHtml(lit.portals)}
           ${renderPapersHtml(lit.papers)}
         </div>
@@ -716,7 +1000,7 @@ function renderClassificationCards(proteins) {
         <div class="protein-grid">
           <div class="sub-box">
             <h4>MitoCarta 3.0 &amp; QuickGO</h4>
-            <div class="small"><strong>MitoCarta 3.0:</strong> ${mc.in_mitocarta3 ? "✅ Ya (Kanonik)" : "❌ Tidak"}</div>
+            <div class="small"><strong>MitoCarta 3.0:</strong> ${mc.in_mitocarta3 ? tr("✅ Ya (Kanonik)", "✅ Yes (Canonical)") : tr("❌ Tidak", "❌ No")}</div>
             <div class="small"><strong>Sub-Mito:</strong> ${esc(mc.submitochondrial_loc)}</div>
             <div class="small" style="margin-top:6px"><strong>COMPARTMENTS:</strong> ${comp.mitochondrion_confidence} / 5.0 ★</div>
             ${compBars}
@@ -724,22 +1008,22 @@ function renderClassificationCards(proteins) {
           </div>
           <div class="sub-box">
             <h4>DeepLoc 2.1</h4>
-            <div class="small" style="margin-bottom:6px"><strong>Primer:</strong> ${esc(dl.primary_localization)} · ${esc(dl.membrane_type)}</div>
+            <div class="small" style="margin-bottom:6px"><strong>${tr("Primer", "Primary")}:</strong> ${esc(dl.primary_localization)} · ${esc(dl.membrane_type)}</div>
             ${dlBars}
-            <div class="small muted" style="margin-top:4px"><strong>Sinyal:</strong> ${esc(dl.sorting_signals.join("; "))}</div>
+            <div class="small muted" style="margin-top:4px"><strong>${tr("Sinyal", "Signals")}:</strong> ${esc(dl.sorting_signals.join("; "))}</div>
           </div>
           <div class="sub-box">
             <h4>TargetP 2.0 &amp; DeepMito</h4>
-            <div class="small"><strong>P 2.0:</strong> ${esc(tp.prediction)} (mTP=${tp.mTP}, SP=${tp.SP}, noTP=${tp.noTP})</div>
-            <div class="small"><strong>Muatan N-term:</strong> ${tp.nterm_net_charge >= 0 ? "+" : ""}${tp.nterm_net_charge} · <strong>μH:</strong> ${tp.amphipathic_moment_uH}</div>
+            <div class="small"><strong>TargetP 2.0:</strong> ${esc(tp.prediction)} (mTP=${tp.mTP}, SP=${tp.SP}, noTP=${tp.noTP})</div>
+            <div class="small"><strong>${tr("Muatan N-term", "N-term Charge")}:</strong> ${tp.nterm_net_charge >= 0 ? "+" : ""}${tp.nterm_net_charge} · <strong>μH:</strong> ${tp.amphipathic_moment_uH}</div>
             <div class="small" style="margin-bottom:8px"><strong>MPP:</strong> ${tp.mpp_cleavage?.found ? `${tp.mpp_cleavage.motif} @ aa ${tp.mpp_cleavage.cleavage_pos}` : "None"}</div>
             <div class="small"><strong>DeepMito:</strong> ${esc(dm.predicted_compartment)} (KD max=${dm.tmd_hydropathy_max})</div>
             ${dmBars}
           </div>
           <div class="sub-box">
-            <h4>Koneksi Inti &amp; Mekanisme</h4>
+            <h4>${tr("Koneksi Inti &amp; Mekanisme", "Core Hubs &amp; Mechanisms")}</h4>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${coreBadges}</div>
-            <ul style="margin:0;padding-left:18px;font-size:0.8rem">${cls.mechanisms.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+            <ul style="margin:0;padding-left:18px;font-size:0.8rem">${cls.mechanisms.map((m) => `<li>${esc(locBackend(m))}</li>`).join("")}</ul>
           </div>
         </div>
       </div>
@@ -852,7 +1136,7 @@ function renderDockingCard(res, title, badgeCls, extraHeaderHtml = "") {
           <span class="badge ${badgeCls}">${esc(res.protein_a)} (A) ↔ ${esc(res.protein_b)} (B)</span>
         </div>
       </div>
-      <div class="muted small">Struktur: ${esc(res.source)}</div>
+      <div class="muted small">${tr("Struktur", "Structure")}: ${esc(locBackend(res.source))}</div>
       <div class="metric-grid">
         <div class="metric-tile"><span>Interface pLDDT</span><strong>${m.interface_plddt}%</strong></div>
         <div class="metric-tile"><span>Global pLDDT / pTM</span><strong>${m.global_plddt}% / ${m.ptm}</strong></div>
@@ -864,15 +1148,15 @@ function renderDockingCard(res, title, badgeCls, extraHeaderHtml = "") {
         <div class="metric-tile"><span>Kd Estimate</span><strong>${esc(m.kd_estimate)}</strong></div>
       </div>
       <div class="metric-grid" style="margin-top:8px">
-        <div class="metric-tile"><span>Total Ikatan</span><strong>${bs.total_bonds}</strong></div>
+        <div class="metric-tile"><span>${tr("Total Ikatan", "Total Bonds")}</span><strong>${bs.total_bonds}</strong></div>
         <div class="metric-tile"><span>Salt Bridges (≤4.0Å)</span><strong>${bs.salt_bridges}</strong></div>
         <div class="metric-tile"><span>H-Bonds (≤3.5Å)</span><strong>${bs.hydrogen_bonds}</strong></div>
-        <div class="metric-tile"><span>Hidrofobik / π</span><strong>${bs.hydrophobic_contacts} / ${bs.aromatic_pi}</strong></div>
-        <div class="metric-tile"><span>Rata-rata Jarak</span><strong>${bs.mean_bond_distance_A} Å</strong></div>
+        <div class="metric-tile"><span>${tr("Hidrofobik / π", "Hydrophobic / π")}</span><strong>${bs.hydrophobic_contacts} / ${bs.aromatic_pi}</strong></div>
+        <div class="metric-tile"><span>${tr("Rata-rata Jarak", "Mean Distance")}</span><strong>${bs.mean_bond_distance_A} Å</strong></div>
         <div class="metric-tile"><span>Steric Clashes</span><strong>${m.steric_clashes}</strong></div>
       </div>
-      <div class="alert-box ${warnClass}">${res.confidence_warnings.map((w) => `<div>• ${esc(w)}</div>`).join("")}</div>
-      <div class="alert-box ${adhAlert}"><strong>${esc(adh.label)}</strong><br/><span class="small">${esc(adh.rationale)}</span></div>
+      <div class="alert-box ${warnClass}">${res.confidence_warnings.map((w) => `<div>• ${esc(locBackend(w))}</div>`).join("")}</div>
+      <div class="alert-box ${adhAlert}"><strong>${esc(locBackend(adh.label))}</strong><br/><span class="small">${esc(locBackend(adh.rationale))}</span></div>
     </div>
   `;
 }
@@ -895,47 +1179,48 @@ function renderDockingResults(data) {
     <div class="dock-compare-bar">
       <div class="dock-compare-top">
         <div class="dock-compare-pair">
-          <span class="badge badge-canonical">Normal Fisiologis (pH 7.4, 37 °C)</span>
+          <span class="badge badge-canonical">${tr("Normal Fisiologis (pH 7.4, 37 °C)", "Normal Physiological (pH 7.4, 37 °C)")}</span>
           <strong class="muted">vs.</strong>
-          <select id="dockCompareConditionSelect" aria-label="Pilih kondisi patologis untuk komparasi docking">${condOptionsHtml}</select>
+          <select id="dockCompareConditionSelect" aria-label="${tr("Pilih kondisi patologis untuk komparasi docking", "Select pathological condition for docking comparison")}">${condOptionsHtml}</select>
         </div>
-        <span id="dockSwitchStatus" class="small muted">Klik tombol kondisi di bawah untuk mengganti hasil docking secara langsung</span>
+        <span id="dockSwitchStatus" class="small muted">${tr("Klik tombol kondisi di bawah untuk mengganti hasil docking secara langsung", "Click any condition below to switch docking comparison live")}</span>
       </div>
       <div class="dock-cond-pills">${condPillsHtml}</div>
     </div>
   `;
 
-  const inlineCardSwitch = `<select id="dockCardConditionSelect" class="cond-inline-switch" aria-label="Ganti kondisi docking">${condOptionsHtml}</select>`;
-  const normalHtml = renderDockingCard(data.normal, "🟢 Kondisi Normal Fisiologis", "badge-canonical");
-  const pertHtml = data.perturbed ? renderDockingCard(data.perturbed, `🟠 ${data.condition.label}`, "badge-non_canonical", inlineCardSwitch) : "";
+  const condTitleLoc = data.condition ? (state.lang === "en" ? (data.condition.label_en || locBackend(data.condition.label)) : data.condition.label) : "";
+  const inlineCardSwitch = `<select id="dockCardConditionSelect" class="cond-inline-switch" aria-label="${tr("Ganti kondisi docking", "Switch docking condition")}">${condOptionsHtml}</select>`;
+  const normalHtml = renderDockingCard(data.normal, tr("🟢 Kondisi Normal Fisiologis", "🟢 Normal Physiological Baseline"), "badge-canonical");
+  const pertHtml = data.perturbed ? renderDockingCard(data.perturbed, `🟠 ${condTitleLoc}`, "badge-non_canonical", inlineCardSwitch) : "";
 
   let diffHtml = "";
   if (data.comparison) {
     const c = data.comparison;
-    const mods = (data.modifications || []).map((m) => `<li><strong>Chain ${esc(m.chain)} ${esc(m.residue)}</strong> — ${esc(m.modification)}: <span class="muted">${esc(m.chemical_effect)}</span></li>`).join("") || "<li>Tidak ada residu antarmuka langsung yang dimodifikasi.</li>";
+    const mods = (data.modifications || []).map((m) => `<li><strong>Chain ${esc(m.chain)} ${esc(m.residue)}</strong> — ${esc(m.modification)}: <span class="muted">${esc(locBackend(m.chemical_effect))}</span></li>`).join("") || `<li>${tr("Tidak ada residu antarmuka langsung yang dimodifikasi.", "No direct interface residues were modified.")}</li>`;
     diffHtml = `
       <div class="card">
-        <h3>⚡ Perbandingan Kondisi vs. Normal — ${esc(data.condition.label)}</h3>
+        <h3>⚡ ${tr("Perbandingan Kondisi vs. Normal", "Condition vs. Normal Comparison")} — ${esc(condTitleLoc)}</h3>
         <div class="metric-grid">
           <div class="metric-tile"><span>ΔΔG</span><strong>${c.delta_dg_kcal_mol >= 0 ? "+" : ""}${c.delta_dg_kcal_mol} kcal/mol</strong></div>
           <div class="metric-tile"><span>Kd Fold Change</span><strong>${c.kd_fold_change}×</strong></div>
-          <div class="metric-tile"><span>Δ Ikatan Kimia</span><strong>${c.delta_bonds >= 0 ? "+" : ""}${c.delta_bonds}</strong></div>
+          <div class="metric-tile"><span>${tr("Δ Ikatan Kimia", "Δ Chemical Bonds")}</span><strong>${c.delta_bonds >= 0 ? "+" : ""}${c.delta_bonds}</strong></div>
           <div class="metric-tile"><span>Δ BSA</span><strong>${c.delta_bsa_A2 >= 0 ? "+" : ""}${c.delta_bsa_A2} Å²</strong></div>
           <div class="metric-tile"><span>Δ ipTM / Δ pDockQ</span><strong>${c.delta_iptm} / ${c.delta_pdockq}</strong></div>
-          <div class="metric-tile"><span>Vonis Dampak</span><strong>${esc(c.impact_verdict)}</strong></div>
+          <div class="metric-tile"><span>${tr("Vonis Dampak", "Impact Verdict")}</span><strong>${esc(locBackend(c.impact_verdict))}</strong></div>
         </div>
         <div class="lit-box">
-          <strong>Interpretasi Biokimia &amp; Literatur:</strong> ${esc(c.biological_interpretation)}<br/>
-          <span class="small"><strong>Catatan Komputasi Docking/MD:</strong> ${esc(data.condition.docking_md_note || "")}</span>
+          <strong>${tr("Interpretasi Biokimia &amp; Literatur", "Biochemical &amp; Literature Interpretation")}:</strong> ${esc(locBackend(c.biological_interpretation))}<br/>
+          <span class="small"><strong>${tr("Catatan Komputasi Docking/MD", "Computational Docking/MD Note")}:</strong> ${esc(data.condition.docking_md_note || "")}</span>
         </div>
-        <h4 style="margin:12px 0 6px;font-size:0.84rem;color:var(--teal)">Modifikasi Residu Antarmuka:</h4>
+        <h4 style="margin:12px 0 6px;font-size:0.84rem;color:var(--teal)">${tr("Modifikasi Residu Antarmuka", "Interface Residue Modifications")}:</h4>
         <ul style="margin:0;padding-left:18px;font-size:0.82rem">${mods}</ul>
       </div>
     `;
   }
 
   const bondRows = (data.normal.bonds || []).map((b, idx) => `
-    <tr class="bond-row" data-idx="${idx}" title="Klik untuk Zoom-In 3D Stick ke pasangan residu ini">
+    <tr class="bond-row" data-idx="${idx}" title="${tr("Klik untuk Zoom-In 3D Stick ke pasangan residu ini", "Click to zoom 3D Stick into this residue pair")}">
       <td><strong>${esc(b.res_a)}</strong> (${esc(b.atom_a)})</td>
       <td><strong>${esc(b.res_b)}</strong> (${esc(b.atom_b)})</td>
       <td><span class="badge ${b.category === "Electrostatic" ? "badge-non_canonical" : (b.category === "H-Bond" ? "badge-good" : "badge-non_mito")}">${esc(b.type)}</span></td>
@@ -943,7 +1228,7 @@ function renderDockingResults(data) {
       <td>${b.plddt_pair}%</td>
       <td>${esc(b.strength)}</td>
     </tr>
-  `).join("") || `<tr><td colspan="6" class="muted">Tidak ada ikatan kimia antar-rantai dalam ambang Ångström.</td></tr>`;
+  `).join("") || `<tr><td colspan="6" class="muted">${tr("Tidak ada ikatan kimia antar-rantai dalam ambang Ångström.", "No inter-chain chemical bonds within Ångström thresholds.")}</td></tr>`;
 
   const pertBondRows = data.perturbed ? (data.perturbed.bonds || []).map((b) => `
     <tr><td><strong>${esc(b.res_a)}</strong> (${esc(b.atom_a)})</td><td><strong>${esc(b.res_b)}</strong> (${esc(b.atom_b)})</td><td>${esc(b.type)}</td><td><strong>${b.distance_A} Å</strong></td><td>${b.plddt_pair}%</td><td>${esc(b.strength)}</td></tr>
@@ -956,26 +1241,29 @@ function renderDockingResults(data) {
     <div class="card">
       <div class="viewer-row">
         <div>
-          <h4 style="margin:0 0 8px">Visualisasi 3D AlphaFold — Residu Ikatan (Stick) vs. Non-Ikatan (Cartoon/Surface)</h4>
+          <h4 style="margin:0 0 8px">${tr("Visualisasi 3D AlphaFold — Residu Ikatan (Stick) vs. Non-Ikatan (Cartoon/Surface)", "AlphaFold 3D Visualization — Bonding Residues (Stick) vs. Non-Bonding (Cartoon/Surface)")}</h4>
           <div class="viewer-toggle-row">
             <button id="view3dNormalBtn" type="button" class="btn btn-chip active-toggle">🟢 Normal (${(data.normal.bonds || []).length})</button>
-            ${data.perturbed ? `<button id="view3dCondBtn" type="button" class="btn btn-chip">🟠 Patologis (${(data.perturbed.bonds || []).length})</button>` : ""}
+            ${data.perturbed ? `<button id="view3dCondBtn" type="button" class="btn btn-chip">🟠 ${tr("Patologis", "Perturbed")} (${(data.perturbed.bonds || []).length})</button>` : ""}
             <button id="styleCartoonBtn" type="button" class="btn btn-chip active-toggle">Cartoon</button>
             <button id="styleSurfaceBtn" type="button" class="btn btn-chip">Surface</button>
-            <button id="zoomInterfaceBtn" type="button" class="btn btn-mint-soft" style="padding:5px 10px;font-size:0.75rem">🔍 Zoom Ikatan (Stick)</button>
+            <button id="zoomInterfaceBtn" type="button" class="btn btn-mint-soft" style="padding:5px 10px;font-size:0.75rem">🔍 ${tr("Zoom Ikatan (Stick)", "Zoom Interface (Stick)")}</button>
             <button id="zoomFullBtn" type="button" class="btn btn-chip">🌐 Full View</button>
           </div>
           <div id="viewer3dmol"></div>
           <canvas id="complex3dCanvas" width="460" height="380" class="hidden"></canvas>
           <p class="muted small" style="margin-top:6px">
-            <strong>Biru</strong> = ${esc(data.normal.protein_a)} (Chain A), <strong>Hijau Teal</strong> = ${esc(data.normal.protein_b)} (Chain B). Bagian <strong>berikatan</strong> tampil sebagai <strong>Stick</strong>; klik <strong>🔍 Zoom Ikatan</strong> atau klik baris tabel di samping untuk zoom langsung ke residu ikatan!
+            ${tr(
+              `<strong>Biru</strong> = ${esc(data.normal.protein_a)} (Chain A), <strong>Hijau Teal</strong> = ${esc(data.normal.protein_b)} (Chain B). Bagian <strong>berikatan</strong> tampil sebagai <strong>Stick</strong>; klik <strong>🔍 Zoom Ikatan</strong> atau klik baris tabel di samping untuk zoom langsung ke residu ikatan!`,
+              `<strong>Blue</strong> = ${esc(data.normal.protein_a)} (Chain A), <strong>Teal Green</strong> = ${esc(data.normal.protein_b)} (Chain B). <strong>Bonding residues</strong> render as <strong>Stick</strong>; click <strong>🔍 Zoom Interface</strong> or any table row to zoom directly onto that bond!`
+            )}
           </p>
         </div>
         <div>
-          <h4 style="margin:0 0 8px">Daftar Ikatan Kimia Antarmuka — Klik Baris untuk Zoom 3D Stick</h4>
+          <h4 style="margin:0 0 8px">${tr("Daftar Ikatan Kimia Antarmuka — Klik Baris untuk Zoom 3D Stick", "Interface Chemical Bonds — Click Row for 3D Stick Zoom")}</h4>
           <div class="table-wrap" style="max-height:400px">
             <table id="bondTable">
-              <thead><tr><th>Residu A</th><th>Residu B</th><th>Jenis Ikatan</th><th>Jarak (Å)</th><th>Pair pLDDT</th><th>Kekuatan</th></tr></thead>
+              <thead><tr><th>${tr("Residu A", "Residue A")}</th><th>${tr("Residu B", "Residue B")}</th><th>${tr("Jenis Ikatan", "Bond Type")}</th><th>${tr("Jarak (Å)", "Distance (Å)")}</th><th>Pair pLDDT</th><th>${tr("Kekuatan", "Strength")}</th></tr></thead>
               <tbody>${bondRows}</tbody>
             </table>
           </div>
@@ -984,11 +1272,11 @@ function renderDockingResults(data) {
     </div>
     ${data.perturbed ? `
       <div class="card">
-        <h4 style="margin:0 0 8px">Ikatan Kimia Tersisa Setelah Kondisi (${esc(data.condition.label)})</h4>
+        <h4 style="margin:0 0 8px">${tr("Ikatan Kimia Tersisa Setelah Kondisi", "Remaining Chemical Bonds After Condition")} (${esc(condTitleLoc)})</h4>
         <div class="table-wrap" style="max-height:240px">
           <table>
-            <thead><tr><th>Residu A</th><th>Residu B</th><th>Jenis Ikatan</th><th>Jarak (Å)</th><th>Pair pLDDT</th><th>Kekuatan</th></tr></thead>
-            <tbody>${pertBondRows || '<tr><td colspan="6" class="muted">Semua ikatan kunci antarmuka terputus akibat modifikasi!</td></tr>'}</tbody>
+            <thead><tr><th>${tr("Residu A", "Residue A")}</th><th>${tr("Residu B", "Residue B")}</th><th>${tr("Jenis Ikatan", "Bond Type")}</th><th>${tr("Jarak (Å)", "Distance (Å)")}</th><th>Pair pLDDT</th><th>${tr("Kekuatan", "Strength")}</th></tr></thead>
+            <tbody>${pertBondRows || `<tr><td colspan="6" class="muted">${tr("Semua ikatan kunci antarmuka terputus akibat modifikasi!", "All key interface chemical bonds were disrupted by this condition!")}</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -1297,12 +1585,12 @@ function getCanvasCoords(canvas, clientX, clientY) {
 function selectNetworkNode(hit) {
   state.selectedNode = hit;
   $("#selectedNodeBox").innerHTML = `
-    <div class="kv-item"><span>Gen</span><strong>${esc(hit.gene)}</strong></div>
-    <div class="kv-item"><span>Kategori</span><strong>${esc(hit.category)}</strong></div>
+    <div class="kv-item"><span>${tr("Gen", "Gene")}</span><strong>${esc(hit.gene)}</strong></div>
+    <div class="kv-item"><span>${tr("Kategori", "Category")}</span><strong>${esc(hit.category)}</strong></div>
     <div class="kv-item"><span>Degree / Strength</span><strong>${hit.degree} / ${hit.weighted_degree}</strong></div>
     <div class="kv-item"><span>Betweenness</span><strong>${hit.betweenness_centrality}</strong></div>
     <div class="kv-item"><span>Clustering</span><strong>${hit.clustering_coefficient}</strong></div>
-    <div class="kv-item"><span>Inti Terdekat</span><strong>${hit.nearest_mito_core || "-"} (${hit.hops_to_core ?? "-"} hop)</strong></div>
+    <div class="kv-item"><span>${tr("Inti Terdekat", "Nearest Core Hub")}</span><strong>${hit.nearest_mito_core || "-"} (${hit.hops_to_core ?? "-"} hop)</strong></div>
   `;
 }
 
@@ -1342,7 +1630,7 @@ window.addEventListener("pointerup", stopNetDrag);
 // --- Core Matrix & Thresholds ---
 function renderCoreMatrix(proteins) {
   const coreGenes = state.mitoCorePanel.map((c) => c.gene);
-  const headers = ["Protein Input", "Verdict", ...coreGenes, "Mekanisme"];
+  const headers = [tr("Protein Input", "Input Protein"), "Verdict", ...coreGenes, tr("Mekanisme", "Mechanism")];
   const rows = proteins.map((p) => {
     const map = new Map((p.core_mito_interactions || []).map((c) => [c.partner, c.combined_score]));
     const cells = coreGenes.map((cg) => {
@@ -1351,7 +1639,7 @@ function renderCoreMatrix(proteins) {
       const cls = sc >= 0.85 ? "badge-canonical" : (sc >= 0.65 ? "badge-good" : "badge-non_canonical");
       return `<td><span class="badge ${cls}">${sc.toFixed(2)}</span></td>`;
     }).join("");
-    return `<tr><td><strong>${esc(p.uniprot.gene)}</strong></td><td><span class="badge badge-${esc(p.classification.badge)}">${esc(p.conclusion.verdict_short || p.classification.category)}</span></td>${cells}<td class="small">${esc(p.classification.mechanisms[0] || "-")}</td></tr>`;
+    return `<tr><td><strong>${esc(p.uniprot.gene)}</strong></td><td><span class="badge badge-${esc(p.classification.badge)}">${esc(p.conclusion.verdict_short || p.classification.category)}</span></td>${cells}<td class="small">${esc(locBackend(p.classification.mechanisms[0] || "-"))}</td></tr>`;
   }).join("");
   $("#coreMatrixContainer").innerHTML = `<table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -1364,8 +1652,8 @@ function renderThresholds() {
         <span class="badge badge-good">${esc(t.category)}</span>
       </div>
       ${t.thresholds.map((r) => `<div class="threshold-row"><div><span class="badge badge-${esc(r.status)}">${esc(r.range)}</span></div><div>${esc(r.meaning)}</div></div>`).join("")}
-      ${t.interpretation_under_80 ? `<div class="alert-box alert-warn"><strong>Catatan Khusus &lt; 80%:</strong> ${esc(t.interpretation_under_80)}</div>` : ""}
-      <div class="muted small" style="margin-top:8px"><strong>Referensi:</strong> ${esc(t.citation)}</div>
+      ${t.interpretation_under_80 ? `<div class="alert-box alert-warn"><strong>${tr("Catatan Khusus &lt; 80%", "Special Note (&lt; 80%)")}:</strong> ${esc(t.interpretation_under_80)}</div>` : ""}
+      <div class="muted small" style="margin-top:8px"><strong>${tr("Referensi", "Reference")}:</strong> ${esc(t.citation)}</div>
     </div>
   `).join("");
 }
