@@ -77,6 +77,24 @@ CONDITIONS = {
         "citation": "Samuel & Shulman (2012) Cell 148:852–871; Petersen & Shulman (2018) Physiol Rev.",
         "docking_md_note": "Modeled via negatively charged phospho-Ser/Thr (-2 charge) electrostatic repulsion shifts.",
     },
+    "palmitate_ir_c2c12": {
+        "id": "palmitate_ir_c2c12",
+        "category": "Metabolic Disease (Wet-Lab C2C12)",
+        "label": "Insulin Resistance Seluler — Palmitate C2C12 (0.25–0.5 mM BSA, 16–24 jam: Ceramide/DAG → PKCθ/IKK + S-Palmitoylation + ROS)",
+        "label_en": "Cellular Insulin Resistance — Palmitate C2C12 (0.25–0.5 mM BSA, 16–24 h: Ceramide/DAG → PKCθ/IKK + S-Palmitoylation + ROS)",
+        "description": "Model wet-lab C2C12 standar (191 studi): Palmitate terkonjugasi BSA (0.20–0.25 mM fisiologis atau 0.5 mM moderat, 16–24 jam) memicu akumulasi ceramide/DAG → aktivasi PKCθ/IKK (fosforilasi inhibitorik Ser/Thr pada IRS1/Akt), S-palmitoilasi Cys, aduk 4-HNE, dan disfungsi mitokondria/ROS (pAkt ↓43–58%, GLUT4 ↓48–70%).",
+        "citation": "Zimmerman et al. (2025) Nutrients 17:3619 (Systematic Review, 191 C2C12 studies); Chavez et al. (2005) JBC 280:20148; Hirabara et al. (2010) J Cell Physiol 222:187.",
+        "docking_md_note": "Modeled via PKCθ/IKK Ser/Thr inhibitory phosphorylation (-PO₃²⁻), Cys S-palmitoylation/ROS (-SOH), and 4-HNE adducts mirroring 0.25–0.5 mM BSA-palmitate C2C12 treatment.",
+    },
+    "glucolipotoxicity_ir": {
+        "id": "glucolipotoxicity_ir",
+        "category": "Metabolic Disease (Systemic / Combined)",
+        "label": "Insulin Resistance Sistemik / Kombinasi — Glucolipotoxicity (Palmitate 0.15–0.5 mM + High Glucose 25 mM + Insulin: AGEs + O-GlcNAc + ALY + PKCθ/Ceramide + Ca²⁺/ROS)",
+        "label_en": "Systemic / Combined Insulin Resistance — Glucolipotoxicity (0.15–0.5 mM Palmitate + 25 mM High Glucose + Insulin: AGEs + O-GlcNAc + ALY + PKCθ/Ceramide + Ca²⁺/ROS)",
+        "description": "Model patologis kompleks terpadu (C2C12 HG+PA & T2DM in vivo HFD+STZ/db/db): menggabungkan glikasi AGEs/MGO + hiper-asetilasi Lys/SIRT3↓ (ALY), HBP O-GlcNAc + fosforilasi stres PKCθ/IKK/GSK3β (SEP/TPO), S-palmitoilasi + ROS Cys-SOH, serta overload Ca²⁺ MAM & deplesi ATP.",
+        "citation": "Zimmerman et al. (2025) Nutrients 17:3619; Kopp et al. (2023) Cells 12:2786 (0.15 mM PA + HG); Rivera & Vaughan (2021) Lipids 56:563; Brownlee (2005) Diabetes 54:1615.",
+        "docking_md_note": "5-layer combined glucolipotoxicity perturbation: Lys/Arg AGEs+ALY charge neutralization, Ser/Thr O-GlcNAc+PKCθ phosphorylation, Cys S-palmitoylation/ROS, and steric/ATP-loss shift.",
+    },
     "mito_dysfunction": {
         "id": "mito_dysfunction",
         "category": "Bioenergetic Failure",
@@ -929,6 +947,48 @@ def apply_condition_perturbation(pdb_text: str, condition_id: str) -> tuple:
             elif chain_id == "B":
                 dx = 1.05
 
+        elif condition_id == "palmitate_ir_c2c12":
+            # Cellular Palmitate IR (0.25-0.5 mM BSA, 16-24 h): Ceramide/DAG -> PKCtheta/IKK Ser/Thr phospho + Cys S-palmitoylation/ROS + 4-HNE
+            if res_name == "CYS" and atom_name == "SG":
+                dx, dy, d_plddt = 1.50 * sig_b, 0.65, -7.5
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"C{res_seq}", "modification": "S-Palmitoylation (C16) / ROS Sulfenylation (Palmitate 0.25–0.5 mM)", "chemical_effect": "Rantai asil C16 hidrofobik & ROS mitokondria mengganggu antarmuka redoks dan melipat ulang kontak OMM."})
+            elif res_name in ("SER", "THR") and atom_name in ("OG", "OG1"):
+                dx, dy, d_plddt = 1.40 * sig_b, -0.65, -6.0
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"{AA_3TO1.get(res_name, res_name)}{res_seq}", "modification": "PKCθ/IKK Inhibitory Phosphorylation (-PO₃²⁻, Ceramide/DAG)", "chemical_effect": "Aktivasi PKCθ/IKK oleh DAG/ceramide menambah muatan -2 yang menghambat pensinyalan IRS1/Akt & ikatan antarmuka."})
+            elif res_name in ("HIS", "LYS") and atom_name not in ("N", "CA", "C", "O", "CB"):
+                dx, dy, d_plddt = 1.35 * sig_b, 0.55, -6.0
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"{AA_3TO1.get(res_name, res_name)}{res_seq}", "modification": "4-HNE Lipotoxicity Adduct (Palmitate-Induced ROS)", "chemical_effect": "Aduk lipid 4-HNE (~156 Da) menambah halangan sterik & melemahkan kontak elektrostatik."})
+            elif chain_id == "B":
+                dx = 1.35
+
+        elif condition_id == "glucolipotoxicity_ir":
+            # Systemic/Combined Glucolipotoxicity IR (0.15-0.5 mM Palmitate + 25 mM High Glucose + Insulin): 5-layer integrated perturbation
+            if res_name in ("LYS", "ARG") and atom_name not in ("N", "CA", "C", "O", "CB"):
+                dx, dy, d_plddt = -1.70 * sig_b, 0.85, -8.0
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"{AA_3TO1.get(res_name, res_name)}{res_seq}", "modification": "AGEs (CML/MG-H1) + SIRT3↓ Hyper-Acetylation (ALY)", "chemical_effect": "Glikasi MGO & hiper-asetilasi Lys menetralkan muatan +1, memutus Salt Bridge & menambah halangan sterik."})
+                if len(line) >= 78 and line[76:78].strip() == "N":
+                    line = line[:76] + " C" + line[78:]
+            elif res_name in ("SER", "THR") and atom_name in ("OG", "OG1"):
+                dx, dy, d_plddt = 1.45 * sig_b, -0.70, -6.5
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"{AA_3TO1.get(res_name, res_name)}{res_seq}", "modification": "HBP O-GlcNAc (NAG) + PKCθ/GSK3β Stress Phosphorylation", "chemical_effect": "Kombinasi O-GlcNAc (~203 Da) & fosforilasi stres (-PO₃²⁻) memblokir H-bond serta memicu disosiasi kompleks."})
+            elif res_name == "CYS" and atom_name == "SG":
+                dx, dy, d_plddt = 1.50 * sig_b, 0.70, -8.0
+                if key not in seen_res and len(events) < 10:
+                    seen_res.add(key)
+                    events.append({"chain": chain_id, "residue": f"C{res_seq}", "modification": "S-Palmitoylation (C16) + Mitochondrial ROS (Cys-SOH)", "chemical_effect": "Palmitoilasi berlebih & ROS mitokondria merusak jembatan disulfida serta konformasi antarmuka."})
+            elif chain_id == "B":
+                dx = 1.65
+
         elif condition_id == "mito_dysfunction":
             if chain_id == "B":
                 dx, d_plddt = 2.15, -9.5
@@ -1012,8 +1072,13 @@ def compare_normal_vs_condition(
 
     pert_pdb, mod_events = apply_condition_perturbation(pdb_text, condition_id)
     is_adaptive = condition_id == "eps_mit_c2c12"
-    iptm_delta = +0.03 if is_adaptive else (-0.14 if condition_id in ("diabetes_hyperglycemia", "alzheimer_ad", "mito_dysfunction", "covid19_sars2", "influenza_iav") else -0.09)
-    pae_delta = -0.6 if is_adaptive else +3.6
+    iptm_delta = (
+        +0.03 if is_adaptive
+        else (-0.16 if condition_id == "glucolipotoxicity_ir"
+              else (-0.14 if condition_id in ("diabetes_hyperglycemia", "alzheimer_ad", "mito_dysfunction", "covid19_sars2", "influenza_iav")
+                    else (-0.13 if condition_id == "palmitate_ir_c2c12" else -0.09)))
+    )
+    pae_delta = -0.6 if is_adaptive else (+4.2 if condition_id == "glucolipotoxicity_ir" else (+3.4 if condition_id == "palmitate_ir_c2c12" else +3.6))
 
     pert_iptm = round(min(0.95, max(0.15, normal_res["metrics"]["iptm"] + iptm_delta)), 3)
     pert_pae = round(min(25.0, max(1.8, normal_res["metrics"]["interface_pae_A"] + pae_delta)), 1)

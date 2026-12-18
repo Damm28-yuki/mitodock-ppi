@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2.5" />
+  <link rel="stylesheet" href="styles.css?v=2.6" />
   <script src="vendor/three.min.js"></script>
   <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 </head>
@@ -81,7 +81,7 @@
               <div class="spec-item"><span class="spec-val" data-i18n="spec1_val">&lt; 2 dtk</span><span class="spec-lbl" data-i18n="spec1_lbl">Concurrent API + SVD</span></div>
               <div class="spec-item"><span class="spec-val">AlphaFold DB</span><span class="spec-lbl" data-i18n="spec2_lbl">3D Prahitung + Upload AF3</span></div>
               <div class="spec-item"><span class="spec-val">11+ DB Live</span><span class="spec-lbl">UniProt · PubMed · STRING</span></div>
-              <div class="spec-item"><span class="spec-val" data-i18n="spec4_val">12 Kondisi</span><span class="spec-lbl" data-i18n="spec4_lbl">Perturbasi PTM &amp; EPS</span></div>
+              <div class="spec-item"><span class="spec-val" data-i18n="spec4_val">14 Kondisi</span><span class="spec-lbl" data-i18n="spec4_lbl">Perturbasi PTM &amp; EPS</span></div>
             </div>
           </div>
           <div class="hero-3d-stage">
@@ -122,10 +122,12 @@
           </div>
 
           <div class="field-group span-2">
-            <label for="conditionSelect" data-i18n="lbl_condition">3. Kondisi Fisiologis / Patologis Docking (12 Model Berbasis Literatur)</label>
+            <label for="conditionSelect" data-i18n="lbl_condition">3. Kondisi Fisiologis / Patologis Docking (14 Model Berbasis Literatur)</label>
             <select id="conditionSelect">
-              <optgroup label="Metabolic &amp; Endocrine Diseases">
+              <optgroup label="Metabolic, Insulin Resistance &amp; Endocrine Diseases">
                 <option value="diabetes_hyperglycemia" selected>Diabetes Mellitus — Hiperglikemia (AGEs Glycation + O-GlcNAcylation)</option>
+                <option value="palmitate_ir_c2c12">Insulin Resistance Seluler — Palmitate C2C12 (0.25–0.5 mM BSA, 16–24 jam: PKCθ/IKK + S-Palmitoylation + ROS)</option>
+                <option value="glucolipotoxicity_ir">Insulin Resistance Sistemik / Kombinasi — Glucolipotoxicity (Palmitate + High Glucose 25 mM + Insulin)</option>
                 <option value="diabetes_ros">Diabetes — Stres Oksidatif Berat (High ROS / Cys-SOH &amp; 3-Nitrotyrosine)</option>
                 <option value="hyperlipidemia">Hyperlipidemia / Lipotoksisitas (4-HNE Adducts + S-Palmitoylation)</option>
                 <option value="hyperinsulinemia">Hyperinsulinemia (Hiper-Fosforilasi Ser/Thr &amp; PI3K/GSK3β)</option>
@@ -410,6 +412,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=2.5"></script>
+  <script src="app.js?v=2.6"></script>
 </body>
 </html>

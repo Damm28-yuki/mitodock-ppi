@@ -32,7 +32,7 @@ const I18N = {
     lbl_search: "2. Cari Protein Apa Saja via Internet (UniProtKB Live Search)",
     btn_search_up: "🌐 Cari UniProt",
     btn_add: "+ Tambah",
-    lbl_condition: "3. Kondisi Fisiologis / Patologis Docking (12 Model Berbasis Literatur)",
+    lbl_condition: "3. Kondisi Fisiologis / Patologis Docking (14 Model Berbasis Literatur)",
     lbl_string: "4. Ambang Skor STRING PPI",
     lbl_genelist: "Daftar Protein Input (pisahkan koma/baris):",
     btn_run: "🚀 Analisis Lengkap Sekali Klik",
@@ -68,7 +68,7 @@ const I18N = {
     spec1_val: "< 2 dtk",
     spec1_lbl: "Concurrent API + SVD",
     spec2_lbl: "3D Prahitung + Upload AF3",
-    spec4_val: "12 Kondisi",
+    spec4_val: "14 Kondisi",
     spec4_lbl: "Perturbasi PTM & EPS",
     ph_gene_search: "Ketik protein apa saja (mis. Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)...",
     ph_lit_search: "Cari paper di internet (mis. Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)...",
@@ -82,7 +82,7 @@ const I18N = {
     spec1_val: "< 2 sec",
     spec1_lbl: "Concurrent API + SVD",
     spec2_lbl: "Pre-computed 3D + AF3 Upload",
-    spec4_val: "12 States",
+    spec4_val: "14 States",
     spec4_lbl: "PTM & EPS Perturbations",
     ph_gene_search: "Type any protein (e.g., Myoglobin, NLRP3, OPA1, MFN2, PINK1, P02144)...",
     ph_lit_search: "Search scientific papers online (e.g., Myoglobin mitochondria, Alzheimer VDAC1, C2C12 EPS)...",
@@ -101,7 +101,7 @@ const I18N = {
     lbl_search: "2. Search Any Protein Online (UniProtKB Live Search)",
     btn_search_up: "🌐 Search UniProt",
     btn_add: "+ Add",
-    lbl_condition: "3. Physiological / Pathological Docking Condition (12 Literature Models)",
+    lbl_condition: "3. Physiological / Pathological Docking Condition (14 Literature Models)",
     lbl_string: "4. STRING PPI Confidence Threshold",
     lbl_genelist: "Input Protein List (comma or newline separated):",
     btn_run: "🚀 One-Click Full Analysis",
@@ -156,6 +156,8 @@ function tr(idText, enText) {
 const CONDITION_OPT_LABELS = {
   id: {
     diabetes_hyperglycemia: "Diabetes Mellitus — Hiperglikemia (AGEs Glycation + O-GlcNAcylation)",
+    palmitate_ir_c2c12: "Insulin Resistance Seluler — Palmitate C2C12 (0.25–0.5 mM BSA, 16–24 jam: PKCθ/IKK + S-Palmitoylation + ROS)",
+    glucolipotoxicity_ir: "Insulin Resistance Sistemik / Kombinasi — Glucolipotoxicity (Palmitate + High Glucose 25 mM + Insulin)",
     diabetes_ros: "Diabetes — Stres Oksidatif Berat (High ROS / Cys-SOH & 3-Nitrotyrosine)",
     hyperlipidemia: "Hyperlipidemia / Lipotoksisitas (4-HNE Adducts + S-Palmitoylation)",
     hyperinsulinemia: "Hyperinsulinemia (Hiper-Fosforilasi Ser/Thr & PI3K/GSK3β)",
@@ -170,6 +172,8 @@ const CONDITION_OPT_LABELS = {
   },
   en: {
     diabetes_hyperglycemia: "Diabetes Mellitus — Hyperglycemia (AGEs Glycation + O-GlcNAcylation)",
+    palmitate_ir_c2c12: "Cellular Insulin Resistance — Palmitate C2C12 (0.25–0.5 mM BSA, 16–24 h: PKCθ/IKK + S-Palmitoylation + ROS)",
+    glucolipotoxicity_ir: "Systemic / Combined Insulin Resistance — Glucolipotoxicity (Palmitate + 25 mM High Glucose + Insulin)",
     diabetes_ros: "Diabetes — Severe Oxidative Stress (High ROS / Cys-SOH & 3-Nitrotyrosine)",
     hyperlipidemia: "Hyperlipidemia / Lipotoxicity (4-HNE Adducts + S-Palmitoylation)",
     hyperinsulinemia: "Hyperinsulinemia (Chronic Ser/Thr Hyper-Phosphorylation & PI3K/GSK3β)",
@@ -216,6 +220,14 @@ function locBackend(text) {
     ["Protonasi His+ (pH 6.75) & torsi dipol medan listrik mengubah geometri elektrostatik antarmuka.", "His+ protonation (pH 6.75) & electric-field dipole torque shift interface electrostatics."],
     ["Penyelarasan dipol adaptif & fosforilasi AMPK menstabilkan kopling antarmuka fisiologis.", "Adaptive dipole alignment & AMPK phosphorylation stabilize physiological interface coupling."],
     ["Fluktuasi termal 313 K meningkatkan entropi loop dan melonggarkan ikatan non-kovalen lemah.", "313 K thermal fluctuations increase loop entropy and weaken peripheral non-covalent contacts."],
+    ["Rantai asil C16 hidrofobik & ROS mitokondria mengganggu antarmuka redoks dan melipat ulang kontak OMM.", "Hydrophobic C16 acyl chains & mitochondrial ROS perturb redox interfaces and remodel OMM contacts."],
+    ["Aktivasi PKCθ/IKK oleh DAG/ceramide menambah muatan -2 yang menghambat pensinyalan IRS1/Akt & ikatan antarmuka.", "DAG/ceramide-driven PKCθ/IKK activation introduces -2 phosphate charges inhibiting IRS1/Akt signaling & interface binding."],
+    ["Aduk lipid 4-HNE (~156 Da) menambah halangan sterik & melemahkan kontak elektrostatik.", "Bulky 4-HNE lipid adducts (~156 Da) add steric hindrance & weaken electrostatic contacts."],
+    ["Glikasi MGO & hiper-asetilasi Lys menetralkan muatan +1, memutus Salt Bridge & menambah halangan sterik.", "MGO glycation & Lys hyper-acetylation (ALY) neutralize +1 charge, disrupt Salt Bridges & add steric bulk."],
+    ["Kombinasi O-GlcNAc (~203 Da) & fosforilasi stres (-PO₃²⁻) memblokir H-bond serta memicu disosiasi kompleks.", "Combined O-GlcNAc (~203 Da) & stress phosphorylation (-PO₃²⁻) block H-bonds and trigger complex dissociation."],
+    ["Palmitoilasi berlebih & ROS mitokondria merusak jembatan disulfida serta konformasi antarmuka.", "Excess S-palmitoylation & mitochondrial ROS disrupt disulfide bridges and interface conformation."],
+    ["Model wet-lab C2C12 standar (191 studi): Palmitate terkonjugasi BSA (0.20–0.25 mM fisiologis atau 0.5 mM moderat, 16–24 jam) memicu akumulasi ceramide/DAG → aktivasi PKCθ/IKK (fosforilasi inhibitorik Ser/Thr pada IRS1/Akt), S-palmitoilasi Cys, aduk 4-HNE, dan disfungsi mitokondria/ROS (pAkt ↓43–58%, GLUT4 ↓48–70%).", "Standard C2C12 wet-lab model (191 studies): BSA-conjugated palmitate (0.20–0.25 mM physiological or 0.5 mM moderate, 16–24 h) drives ceramide/DAG accumulation → PKCθ/IKK activation (inhibitory Ser/Thr phosphorylation on IRS1/Akt), Cys S-palmitoylation, 4-HNE adducts, and mitochondrial dysfunction/ROS (pAkt ↓43–58%, GLUT4 ↓48–70%)."],
+    ["Model patologis kompleks terpadu (C2C12 HG+PA & T2DM in vivo HFD+STZ/db/db): menggabungkan glikasi AGEs/MGO + hiper-asetilasi Lys/SIRT3↓ (ALY), HBP O-GlcNAc + fosforilasi stres PKCθ/IKK/GSK3β (SEP/TPO), S-palmitoilasi + ROS Cys-SOH, serta overload Ca²⁺ MAM & deplesi ATP.", "Integrated complex pathological model (C2C12 HG+PA & in vivo T2DM HFD+STZ/db/db): combines AGEs/MGO glycation + SIRT3-deficient Lys hyper-acetylation (ALY), HBP O-GlcNAc + PKCθ/IKK/GSK3β stress phosphorylation (SEP/TPO), S-palmitoylation + Cys-SOH ROS, plus MAM Ca²⁺ overload & ATP depletion."],
   ];
   for (const [idStr, enStr] of exactMap) {
     if (s.includes(idStr)) s = s.split(idStr).join(enStr);
@@ -1086,6 +1098,8 @@ async function executeDocking(protein_a, protein_b, string_score = 0.85) {
 
 const DOCK_CONDITIONS_SHORT = [
   { id: "diabetes_hyperglycemia", label: "Diabetes (AGEs)" },
+  { id: "palmitate_ir_c2c12", label: "Palmitate IR (C2C12)" },
+  { id: "glucolipotoxicity_ir", label: "Glucolipotoxicity (PA+HG)" },
   { id: "diabetes_ros", label: "Severe ROS" },
   { id: "alzheimer_ad", label: "Alzheimer's (Aβ42)" },
   { id: "hyperlipidemia", label: "Hyperlipidemia (4-HNE)" },
