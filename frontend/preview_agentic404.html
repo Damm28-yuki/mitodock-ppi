@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MitoDock-PPI · Preview A (Agentic404 Cyber-Pixel Terminal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080b;
+      --panel: #0e1015;
+      --gold: #ffd23f;
+      --gold-hover: #ffdc66;
+      --gold-muted: #ad731d;
+      --cream: #f4f0dc;
+      --ok: #3ddc84;
+      --bad: #ff5d5d;
+      --info: #6cb6ff;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f3f4f6;
+      --mute: #9299a8;
+      --dim: #5d6373;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(rgba(255, 210, 63, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 75% 60% at 50% 25%, black 15%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 25%, black 15%, transparent 80%);
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 96px; }
+
+    /* HEADER */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 20px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .wordmark {
+      font-family: "Silkscreen", "JetBrains Mono", monospace;
+      font-size: 1.15rem; letter-spacing: -0.04em; text-decoration: none; color: var(--ink);
+    }
+    .wordmark span { color: var(--gold); }
+    .nav-links { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none; color: var(--mute); font-size: 0.9rem; font-weight: 500;
+      padding: 6px 0; position: relative; transition: color 150ms;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-links a.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--gold);
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--mute);
+      padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+    /* HERO */
+    .hero { text-align: center; padding: 68px 0 72px; }
+    .voxel-stage {
+      width: 220px; height: 150px; margin: 0 auto 24px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .voxel-stage svg { width: 220px; height: 150px; filter: drop-shadow(0 0 28px rgba(255, 210, 63, 0.25)); }
+    .hero h1 {
+      font-family: "Silkscreen", "JetBrains Mono", monospace;
+      font-size: clamp(2.2rem, 5vw, 4.1rem);
+      line-height: 1.02; letter-spacing: -0.045em; margin: 0 0 18px;
+      color: var(--ink);
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero-sub {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--mute); font-size: 0.96rem; max-width: 680px; margin: 0 auto 30px; line-height: 1.65;
+    }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 20px; border-radius: 11px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: transform 180ms cubic-bezier(.22,1,.36,1), background 150ms, border-color 150ms, box-shadow 180ms;
+    }
+    .btn-gold {
+      background: var(--gold); color: #0a0a0a;
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.5), 0 8px 26px rgba(255, 210, 63, 0.24);
+    }
+    .btn-gold:hover { background: var(--gold-hover); transform: translateY(-2px); box-shadow: inset 0 1px rgba(255,255,255,0.6), 0 12px 32px rgba(255,210,63,0.36); }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.05); color: var(--ink); border-color: var(--line-strong);
+    }
+    .btn-glass:hover { border-color: rgba(255, 210, 63, 0.5); background: rgba(255, 210, 63, 0.08); transform: translateY(-2px); }
+
+    /* SECTION HEADERS */
+    .sec { margin-top: 76px; }
+    .sec-title {
+      font-family: "Silkscreen", "JetBrains Mono", monospace;
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem); letter-spacing: -0.04em; margin: 0 0 10px;
+    }
+    .sec-desc { color: var(--mute); font-family: "JetBrains Mono", monospace; font-size: 0.86rem; margin: 0 0 28px; }
+
+    /* CARDS */
+    .card {
+      background: linear-gradient(rgba(255,255,255,0.04), rgba(255,255,255,0.012));
+      border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      transition: transform 220ms cubic-bezier(.22,1,.36,1), border-color 180ms, box-shadow 220ms;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px); border-color: rgba(255, 210, 63, 0.42);
+      box-shadow: 0 14px 36px rgba(255, 210, 63, 0.08);
+    }
+
+    /* 3-STAGE PIPELINE */
+    .pipe-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; align-items: center; }
+    @media (max-width: 860px) { .pipe-grid { grid-template-columns: 1fr; } .pipe-arrow { transform: rotate(90deg); text-align: center; } }
+    .pipe-arrow { font-family: "JetBrains Mono", monospace; color: var(--gold); font-size: 1.3rem; }
+    .pipe-tag {
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+      padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(255, 210, 63, 0.35);
+      color: var(--gold); background: rgba(255, 210, 63, 0.08); margin-bottom: 10px;
+    }
+    .pipe-chamber { border-color: rgba(255, 210, 63, 0.45); box-shadow: 0 0 34px rgba(255, 210, 63, 0.12); }
+
+    /* SPLIT: COLLECTIBLE COMPLEX ID CARD + LIVE DOCKING CONSOLE */
+    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .field {
+      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--line-strong);
+      border-radius: 11px; padding: 11px 13px; color: var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 0.85rem;
+    }
+    .field:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(255,210,63,0.15); }
+    select.field option { background: #0e1015; color: var(--ink); }
+
+    /* STACKED CREAM ID CARD (Signature agentic404 motif) */
+    .id-stack { position: relative; max-width: 400px; margin: 20px auto; padding: 16px 0; }
+    .id-back-2 {
+      position: absolute; inset: 14px 10px -8px 18px; border-radius: 18px;
+      background: var(--gold-muted); transform: rotate(5deg); opacity: 0.85;
+    }
+    .id-back-1 {
+      position: absolute; inset: 10px 6px -4px 10px; border-radius: 18px;
+      background: var(--gold); transform: rotate(2.5deg);
+    }
+    .id-front {
+      position: relative; background: var(--cream); color: #0a0a0a;
+      border-radius: 18px; padding: 22px; transform: rotate(-1.5deg);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      font-family: "JetBrains Mono", monospace;
+    }
+    .id-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed rgba(10,10,10,0.22); padding-bottom: 10px; margin-bottom: 14px; font-size: 0.74rem; font-weight: 700; }
+    .id-name { font-family: "Silkscreen", monospace; font-size: 1.35rem; margin: 0 0 4px; }
+    .id-meta { font-size: 0.78rem; color: #3f3d35; margin-bottom: 14px; }
+    .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .id-cell { background: rgba(10,10,10,0.06); border-radius: 8px; padding: 8px 10px; }
+    .id-cell span { display: block; font-size: 0.66rem; color: #57534e; text-transform: uppercase; }
+    .id-cell strong { font-size: 0.96rem; }
+    .barcode {
+      height: 26px; width: 100%; margin-top: 8px; opacity: 0.8;
+      background: repeating-linear-gradient(90deg, #0a0a0a 0 2px, transparent 2px 4px, #0a0a0a 4px 7px, transparent 7px 10px, #0a0a0a 10px 11px, transparent 11px 15px);
+    }
+
+    /* LEADERBOARD (Signature #1 solid gold row) */
+    .lb-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: grid; grid-template-columns: 44px 1.2fr 1fr 110px 90px; gap: 12px; align-items: center;
+      padding: 13px 16px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03); font-family: "JetBrains Mono", monospace; font-size: 0.83rem;
+    }
+    @media (max-width: 720px) { .lb-row { grid-template-columns: 36px 1fr 90px; } .lb-hide-sm { display: none; } }
+    .lb-row.rank-1 {
+      background: var(--gold); color: #0a0a0a; border-color: var(--gold); font-weight: 700;
+      box-shadow: 0 8px 28px rgba(255, 210, 63, 0.22);
+    }
+    .dot-bar { display: flex; gap: 3px; }
+    .dot-bar i { width: 7px; height: 7px; border-radius: 2px; background: rgba(255,255,255,0.16); display: block; }
+    .dot-bar i.on { background: var(--gold); }
+    .rank-1 .dot-bar i { background: rgba(10,10,10,0.2); }
+    .rank-1 .dot-bar i.on { background: #0a0a0a; }
+    .banner-switch {
+      margin-top: 48px; padding: 16px 20px; border-radius: 14px; border: 1px dashed rgba(255,210,63,0.4);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: rgba(255,210,63,0.05); font-family: "JetBrains Mono", monospace; font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <header class="nav">
+      <a class="wordmark" href="/">mitodock<span>PPI</span></a>
+      <nav class="nav-links">
+        <a href="#hero" class="active">Terminal</a>
+        <a href="#pipeline">Protocol</a>
+        <a href="#live-dock">Live Docking</a>
+        <a href="#leaderboard">Hub Ranks</a>
+        <a href="/preview_blink.html">Compare: Blink UI ↗</a>
+        <a href="/">Current App ↗</a>
+      </nav>
+      <div class="live-pill"><span class="live-dot"></span>LIVE · 14 MODELS</div>
+    </header>
+
+    <section id="hero" class="hero">
+      <div class="voxel-stage" aria-hidden="true">
+        <svg viewBox="0 0 220 150" fill="none">
+          <!-- Isometric Pixel-Voxel Mitochondria emblem in Gold/Amber -->
+          <rect x="44" y="42" width="132" height="66" rx="33" fill="#0e1015" stroke="#ffd23f" stroke-width="3"/>
+          <path d="M62 75 Q74 52 86 75 T110 75 T134 75 T158 75" stroke="#ffd23f" stroke-width="5" stroke-linecap="square"/>
+          <rect x="30" y="34" width="8" height="8" fill="#ffd23f" opacity="0.9"/>
+          <rect x="184" y="28" width="10" height="10" fill="#ffd23f" opacity="0.8"/>
+          <rect x="196" y="46" width="6" height="6" fill="#ad731d"/>
+          <rect x="18" y="64" width="6" height="6" fill="#3ddc84"/>
+          <rect x="176" y="108" width="8" height="8" fill="#ffd23f" opacity="0.7"/>
+          <rect x="52" y="116" width="6" height="6" fill="#ad731d"/>
+          <circle cx="86" cy="48" r="5" fill="#3ddc84"/>
+          <circle cx="134" cy="102" r="5" fill="#6cb6ff"/>
+        </svg>
+      </div>
+      <h1>MitoDock <span>PPI</span></h1>
+      <p class="hero-sub">
+        Sub-2s mitochondrial protein classification &amp; real AlphaFold 3D interface docking.<br/>
+        11+ live databases · 10 OMM/IMM core hubs · 14 pathophysiological &amp; C2C12 palmitate/EPS models.
+      </p>
+      <div class="cta-row">
+        <a href="#live-dock" class="btn btn-gold">Run Live Docking</a>
+        <a href="/preview_blink.html" class="btn btn-glass">Switch to Preview B (Blink Style)</a>
+      </div>
+    </section>
+
+    <section id="pipeline" class="sec">
+      <h2 class="sec-title">How MitoDock-PPI works</h2>
+      <p class="sec-desc">Concurrent multi-database mining + pre-computed AlphaFold DB SVD docking + PTM perturbation.</p>
+      <div class="pipe-grid">
+        <div class="card card-hover">
+          <span class="pipe-tag">01 · LIVE MINING</span>
+          <h3 style="margin:0 0 6px">11+ Biomedical DBs</h3>
+          <p style="margin:0;color:var(--mute);font-size:0.86rem">UniProtKB, AlphaFold DB, RCSB PDB, Reactome, InterPro, HPA, PubMed, OpenAlex, MitoCarta 3.0 &amp; STRING v12 queried in parallel.</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="card card-hover pipe-chamber">
+          <span class="pipe-tag">02 · SVD ENGINE</span>
+          <h3 style="margin:0 0 6px;color:var(--gold)">AlphaFold 3D Core</h3>
+          <p style="margin:0;color:var(--mute);font-size:0.86rem">Vectorized SVD broad-surface rigid docking + Ångström bond geometry across 14 disease &amp; C2C12 exercise perturbations.</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="card card-hover">
+          <span class="pipe-tag">03 · VERDICT &amp; AF3</span>
+          <h3 style="margin:0 0 6px">Verdict &amp; Wet-Lab Map</h3>
+          <p style="margin:0;color:var(--mute);font-size:0.86rem">Canonical vs. Non-Canonical classification, ΔΔG / Kd fold-change, 3D Stick Zoom, and AlphaFold 3 JSON export.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-dock" class="sec">
+      <div class="split">
+        <div>
+          <h2 class="sec-title">Signed by 3D physics</h2>
+          <p class="sec-desc">Test a real live docking call against your running MitoDock-PPI backend right inside this preview.</p>
+          <div class="card">
+            <div class="field-row">
+              <input id="pA" class="field" value="MB" placeholder="Protein A (e.g. MB)" />
+              <input id="pB" class="field" value="CYCS" placeholder="Partner B (e.g. CYCS)" />
+            </div>
+            <select id="pCond" class="field" style="margin-bottom:14px">
+              <option value="glucolipotoxicity_ir">Glucolipotoxicity (Palmitate + 25 mM HG + Insulin)</option>
+              <option value="palmitate_ir_c2c12">Palmitate IR C2C12 (0.25–0.5 mM BSA, 16–24 h)</option>
+              <option value="diabetes_hyperglycemia">Diabetes Mellitus — Hyperglycemia (AGEs + O-GlcNAc)</option>
+              <option value="alzheimer_ad">Alzheimer's Disease (Aβ42/Tau Blockade)</option>
+              <option value="eps_mit_c2c12">C2C12 EPS — Moderate-Intensity (~1 Hz)</option>
+              <option value="eps_hit_c2c12">C2C12 EPS — High-Intensity (20–50 Hz)</option>
+            </select>
+            <button id="runBtn" class="btn btn-gold" style="width:100%" type="button">Execute Real 3D Docking</button>
+            <div id="dockMsg" style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--mute)">Ready · Connected to live /api/dock_pair</div>
+          </div>
+        </div>
+
+        <div class="id-stack">
+          <div class="id-back-2"></div>
+          <div class="id-back-1"></div>
+          <div class="id-front">
+            <div class="id-head">
+              <span>COMPLEX ID CARD</span>
+              <span id="cardBadge">NON-CANONICAL</span>
+            </div>
+            <h3 class="id-name" id="cardPair">MB × CYCS</h3>
+            <div class="id-meta" id="cardCond">Glucolipotoxicity (PA + 25 mM HG)</div>
+            <div class="id-grid">
+              <div class="id-cell"><span>Normal ΔG</span><strong id="vNormDg">-6.72 kcal/mol</strong></div>
+              <div class="id-cell"><span>Perturbed ΔG</span><strong id="vPertDg">-3.46 kcal/mol</strong></div>
+              <div class="id-cell"><span>ΔΔG Shift</span><strong id="vDdg">+3.26 kcal/mol</strong></div>
+              <div class="id-cell"><span>Bonds (Norm→Cond)</span><strong id="vBonds">9 → 1</strong></div>
+            </div>
+            <div style="font-size:0.72rem;color:#3f3d35" id="cardVerdict">Severe Disruption · Kd Fold-Change ~245×</div>
+            <div class="barcode"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="sec">
+      <h2 class="sec-title">Mitochondrial PPI Leaderboard</h2>
+      <p class="sec-desc">Ranked interface confidence &amp; STRING coupling scores across core OMM/IMM hubs.</p>
+      <div class="lb-list">
+        <div class="lb-row rank-1">
+          <span>#1</span>
+          <span>HK2 ↔ VDAC1</span>
+          <span class="lb-hide-sm">OMM Porin · Non-Canonical</span>
+          <span class="dot-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          <span>0.94 STRING</span>
+        </div>
+        <div class="lb-row">
+          <span>#2</span>
+          <span>MB ↔ CYCS</span>
+          <span class="lb-hide-sm">IMS Redox · Non-Canonical</span>
+          <span class="dot-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          <span>0.86 STRING</span>
+        </div>
+        <div class="lb-row">
+          <span>#3</span>
+          <span>PINK1 ↔ TOMM20</span>
+          <span class="lb-hide-sm">OMM Import · Mitophagy</span>
+          <span class="dot-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          <span>0.84 STRING</span>
+        </div>
+        <div class="lb-row">
+          <span>#4</span>
+          <span>STAT3 ↔ TIMM23</span>
+          <span class="lb-hide-sm">IMM Signaling · Non-Canonical</span>
+          <span class="dot-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+          <span>0.72 STRING</span>
+        </div>
+      </div>
+
+      <div class="banner-switch">
+        <span>Preview A — <strong>Agentic404 Cyber-Pixel Terminal</strong> (#07080b + #ffd23f Gold)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/preview_blink.html" class="btn btn-gold" style="min-height:36px;padding:0 14px;font-size:0.8rem">View Preview B (Blink Style) →</a>
+          <a href="/" class="btn btn-glass" style="min-height:36px;padding:0 14px;font-size:0.8rem">Back to Main App</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const a = document.getElementById("pA").value.trim() || "MB";
+      const b = document.getElementById("pB").value.trim() || "CYCS";
+      const cond = document.getElementById("pCond").value;
+      const msg = document.getElementById("dockMsg");
+      msg.textContent = `Running real AlphaFold 3D SVD docking for ${a} × ${b}...`;
+      try {
+        const r = await fetch("/api/dock_pair", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ protein_a: a, protein_b: b, taxid: "9606", condition_id: cond }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "Docking failed");
+        document.getElementById("cardPair").textContent = `${d.normal.protein_a} × ${d.normal.protein_b}`;
+        document.getElementById("cardCond").textContent = d.condition.label_en || d.condition.label;
+        document.getElementById("vNormDg").textContent = `${d.normal.metrics.dg_bind_kcal_mol} kcal/mol`;
+        document.getElementById("vPertDg").textContent = `${d.perturbed.metrics.dg_bind_kcal_mol} kcal/mol`;
+        const ddg = d.comparison.delta_dg_kcal_mol;
+        document.getElementById("vDdg").textContent = `${ddg >= 0 ? "+" : ""}${ddg} kcal/mol`;
+        document.getElementById("vBonds").textContent = `${d.normal.bond_summary.total_bonds} → ${d.perturbed.bond_summary.total_bonds}`;
+        document.getElementById("cardVerdict").textContent = `${d.comparison.impact_verdict} · Kd ${d.comparison.kd_fold_change}×`;
+        msg.textContent = `Done · Live AlphaFold DB 3D complex analyzed.`;
+      } catch (e) {
+        msg.textContent = `Error: ${e.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
