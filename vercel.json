@@ -1,12 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "frontend",
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{backend/**,docs/**,frontend/**}"
+      "includeFiles": "{backend/**,docs/**}"
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.py?__vpath=/$1" }
+    { "source": "/api/(.*)", "destination": "/api/index.py?__vpath=/api/$1" },
+    { "source": "/app", "destination": "/app.html" },
+    { "source": "/dashboard", "destination": "/app.html" },
+    { "source": "/docs", "destination": "/paper_en.html" },
+    { "source": "/paper", "destination": "/paper_en.html" }
   ]
 }

@@ -416,7 +416,64 @@ class MitoDockHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/":
             self.path = "/index.html"
+        if parsed.path in ("/app", "/dashboard"):
+            self.path = "/app.html"
+        if parsed.path in ("/docs", "/paper"):
+            self.path = "/paper_en.html"
+
+        # Support HTTP Range requests for smooth MP4 streaming/looping
+        if parsed.path.lower().endswith(".mp4"):
+            rel = parsed.path.lstrip("/").replace("/", os.sep)
+            file_path = os.path.abspath(os.path.join(FRONTEND_DIR, rel))
+            if file_path.startswith(os.path.abspath(FRONTEND_DIR)) and os.path.isfile(file_path):
+                return self._serve_mp4_with_range(file_path)
+
         return super().do_GET()
+
+    def _serve_mp4_with_range(self, file_path: str):
+        file_size = os.path.getsize(file_path)
+        range_header = self.headers.get("Range", "")
+        start, end = 0, file_size - 1
+        status = 200
+        if range_header.startswith("bytes="):
+            try:
+                spec = range_header.split("=", 1)[1].split(",", 1)[0].strip()
+                parts = spec.split("-", 1)
+                if parts[0]:
+                    start = int(parts[0])
+                if len(parts) > 1 and parts[1]:
+                    end = min(int(parts[1]), file_size - 1)
+                if start >= file_size or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{file_size}")
+                    self.end_headers()
+                    return
+                status = 206
+            except ValueError:
+                start, end = 0, file_size - 1
+                status = 200
+
+        length = end - start + 1
+        self.send_response(status)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+        self.send_header("Cache-Control", "public, max-age=3600")
+        self.end_headers()
+        with open(file_path, "rb") as f:
+            f.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = f.read(min(65536, remaining))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+                remaining -= len(chunk)
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
